@@ -569,7 +569,7 @@
     .brief-chip.xp { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
     .brief-chip.boss { color: #fda4af; border-color: rgba(244, 63, 94, 0.38); }
 
-    /* 20关滚动选关网格 */
+    /* 25关滚动选关网格 */
     .stage-grid-wrap {
       flex: 1;
       min-height: 132px;
@@ -960,7 +960,7 @@
       <div class="dock-row" id="passive-dock"></div>
     </div>
 
-    <!-- 主菜单：闯关模式 (20关) + 无尽模式 -->
+    <!-- 主菜单：闯关模式 (25关) + 无尽模式 -->
     <div class="overlay active" id="start-overlay">
       <div class="panel">
         <div class="game-title">霓虹幸存者</div>
@@ -991,7 +991,7 @@
           </div>
         </div>
 
-        <!-- 20 关选关网格 -->
+        <!-- 25 关选关网格 -->
         <div class="stage-grid-wrap">
           <div class="stage-grid" id="stage-grid"></div>
         </div>
@@ -1082,16 +1082,19 @@
      * =========================================================================
      * 霓虹幸存者：无尽突围 (NEON SURVIVOR: ENDLESS BREAKOUT)
      * 100% 离线单文件 HTML5 Canvas + Web Audio API
-     * 特性：20关闯关模式 + 无尽波次模式 + 动态HP/经验倍率 + 12种武器无限超频 + 右上角雷达
+     * 特性：25关闯关模式 + 无尽波次模式 + 动态HP/经验倍率 + 12种武器无限超频 + 右上角雷达
      * =========================================================================
      */
 
-    // ---------- 1. 20 关关卡配置（含精确动态 HP 与 XP 倍率曲线） ----------
+    // ---------- 1. 25 关关卡配置（含精确动态 HP 与 XP 倍率曲线） ----------
+    const TOTAL_STAGES = 25;
+
     const STAGE_THEMES = [
       { title: '霓虹边缘', wallColor: '#00f0ff', gridColor: 'rgba(0, 240, 255, 0.08)', bossName: '边缘哨兵' },
       { title: '赛博废墟', wallColor: '#a855f7', gridColor: 'rgba(168, 85, 247, 0.08)', bossName: '废墟屠夫' },
       { title: '量子核心', wallColor: '#f59e0b', gridColor: 'rgba(245, 158, 11, 0.08)', bossName: '量子仲裁者' },
-      { title: '终焉矩阵', wallColor: '#ff2a6d', gridColor: 'rgba(255, 42, 109, 0.085)', bossName: '矩阵主宰' }
+      { title: '终焉矩阵', wallColor: '#ff2a6d', gridColor: 'rgba(255, 42, 109, 0.085)', bossName: '矩阵主宰' },
+      { title: '奇点终域', wallColor: '#fde047', gridColor: 'rgba(253, 224, 71, 0.08)', bossName: '奇点毁灭者' }
     ];
 
     const ENDLESS_THEME = {
@@ -1101,32 +1104,35 @@
       bossName: '深渊毁灭者'
     };
 
-    // 精确设计的 20 关基础血量：1-4关 55~85，5-12关 95~155，13-20关 165~240
+    // 25 关基础血量曲线：1-4关 55~85，5-12关 95~155，13-20关 165~240，21-25关 252~300
     const STAGE_BASE_HP = [
       55, 65, 75, 85,
       95, 104, 112, 121, 129, 138, 146, 155,
-      165, 176, 186, 197, 208, 219, 229, 240
+      165, 176, 186, 197, 208, 219, 229, 240,
+      252, 264, 276, 288, 300
     ];
 
-    // 精确设计的 20 关经验加速倍率：1-4关 1.0x，5-9关 1.3~1.6x，10-14关 1.8~2.2x，15-20关 2.4~3.2x
+    // 25 关经验加速倍率：1-4关 1.0x，5-9关 1.3~1.6x，10-14关 1.8~2.2x，15-20关 2.4~3.2x，21-25关 3.36~4.0x
     const STAGE_XP_MULT = [
       1.0, 1.0, 1.0, 1.0,
       1.3, 1.38, 1.45, 1.53, 1.6,
       1.8, 1.9, 2.0, 2.1, 2.2,
-      2.4, 2.56, 2.72, 2.88, 3.04, 3.2
+      2.4, 2.56, 2.72, 2.88, 3.04, 3.2,
+      3.36, 3.52, 3.68, 3.84, 4.0
     ];
 
     const STAGES = [];
-    for (let i = 1; i <= 20; i++) {
+    for (let i = 1; i <= TOTAL_STAGES; i++) {
       const themeIdx = Math.floor((i - 1) / 5);
       const theme = STAGE_THEMES[themeIdx];
       const isMegaBoss = i % 5 === 0;
-      const mapSize = 1400 + Math.round(((i - 1) / 19) * 800 / 50) * 50;
-      const duration = Math.round(35 + ((i - 1) / 19) * 30);
-      const spawnInterval = Math.max(0.38, 1.35 - (i - 1) * 0.048);
-      const maxEnemies = Math.min(86, 20 + i * 3);
-      const hpScale = 1 + (i - 1) * 0.25 + (i > 12 ? (i - 12) * 0.16 : 0);
+      const mapSize = Math.min(2400, 1400 + Math.round(((i - 1) / 19) * 800 / 50) * 50);
+      const duration = Math.min(75, Math.round(35 + ((i - 1) / 19) * 30));
+      const spawnInterval = Math.max(0.28, 1.35 - (i - 1) * 0.048);
+      const maxEnemies = Math.min(100, 20 + i * 3);
+      const hpScale = 1 + (i - 1) * 0.25 + (i > 12 ? (i - 12) * 0.16 : 0) + (i > 20 ? (i - 20) * 0.22 : 0);
       const speedScale = 1 + (i - 1) * 0.026;
+      const dmgScale = i > 20 ? 1 + (i - 20) * 0.12 : 1;
 
       const pool = ['swarmer', 'chaser'];
       if (i >= 3) pool.push('dasher');
@@ -1148,6 +1154,7 @@
         maxEnemies,
         hpScale,
         speedScale,
+        dmgScale,
         enemyPool: pool
       });
     }
@@ -1167,7 +1174,7 @@
         const raw = localStorage.getItem(SAVE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          saveData.unlockedStage = Math.max(1, Math.min(20, parsed.unlockedStage || 1));
+          saveData.unlockedStage = Math.max(1, Math.min(TOTAL_STAGES, parsed.unlockedStage || 1));
           saveData.stars = parsed.stars || {};
           saveData.selectedStage = Math.max(1, Math.min(saveData.unlockedStage, parsed.selectedStage || saveData.unlockedStage));
           saveData.endlessBestWave = parsed.endlessBestWave || 0;
@@ -1647,7 +1654,7 @@
     function startCampaignStage(stageId) {
       sfx.init();
       gameMode = 'CAMPAIGN';
-      currentStage = STAGES[clamp(stageId, 1, 20) - 1];
+      currentStage = STAGES[clamp(stageId, 1, TOTAL_STAGES) - 1];
       saveData.selectedStage = currentStage.id;
       persistSave();
 
@@ -1877,7 +1884,7 @@
         pool = currentStage.enemyPool;
         hpMul = currentStage.hpScale;
         spdMul = currentStage.speedScale;
-        dmgMul = 1;
+        dmgMul = currentStage.dmgScale;
       }
 
       const type = forcedType || pool[Math.floor(Math.random() * pool.length)];
@@ -2277,13 +2284,13 @@
       return true;
     }
 
-    // [NEW 10] 寒冰新星：穿透冰晶 + 减速 45% 持续 2.5s
+    // 寒冰新星：穿透冰晶 + 减速 45% 持续 2.5s
     function fireCryoShards(lv) {
       const target = findNearestEnemy(560);
       if (!target) return false;
       const { baseLv, ocLv, dmgScale } = getWeaponOverclock(lv);
       const baseAngle = Math.atan2(target.y - player.y, target.x - player.x);
-      const count = Math.min(10, 2 + baseLv + Math.floor(ocLv / 2)); // Lv1:3 ... Lv5:7
+      const count = Math.min(10, 2 + baseLv + Math.floor(ocLv / 2));
       const dmg = (20 + baseLv * 7) * dmgScale;
       const spread = 0.2;
 
@@ -2306,7 +2313,7 @@
       return true;
     }
 
-    // [NEW 11] 黑洞奇点：发射引力奇点球，吸怪 + 持续碾压伤害
+    // 黑洞奇点：发射引力奇点球，吸怪 + 持续碾压伤害
     function fireGravityVortex(lv) {
       const target = findNearestEnemy(440);
       if (!target) return false;
@@ -2332,7 +2339,7 @@
       return true;
     }
 
-    // [NEW 12] 轨道天基炮：锁定最密集敌群，红框预警后天降毁灭光柱
+    // 轨道天基炮：锁定最密集敌群，红框预警后天降毁灭光柱
     function fireOrbitalStrike(lv) {
       if (enemies.length === 0) return false;
       const { baseLv, ocLv, dmgScale } = getWeaponOverclock(lv);
@@ -2340,7 +2347,6 @@
       const blastR = 78 + baseLv * 12 + Math.min(45, ocLv * 8);
       const dmg = (72 + baseLv * 26) * dmgScale;
 
-      // 优先选择屏幕附近且周围敌群最密集的敌人
       const candidates = enemies.filter(e => Math.hypot(e.x - player.x, e.y - player.y) < 520);
       const pool = candidates.length > 0 ? candidates : enemies;
 
@@ -2364,7 +2370,7 @@
           y: clamp(bestE.y + (s > 0 ? randRange(-55, 55) : 0), 40, mapH - 40),
           radius: blastR,
           damage: dmg,
-          phase: 'lock', // 'lock' -> 'beam'
+          phase: 'lock',
           timer: 0.62,
           maxLock: 0.62,
           beamLife: 0.34,
@@ -2390,7 +2396,6 @@
       const activeWeaponCnt = getActiveWeaponCount();
       const pool = [];
 
-      // 1) 武器选项：如果未满 6 件，可刷任意武器；已满 6 件，只刷已装备武器（且可无限升级到 Lv.6, 7...∞）
       UPGRADE_CATALOG.forEach(item => {
         const currLv = player.levels[item.id] || 0;
         if (item.type === 'weapon') {
@@ -2404,12 +2409,10 @@
         }
       });
 
-      // 2) 无尽模式或高等级时加入无限超频卡
       if (gameMode === 'ENDLESS' || player.level >= 10 || pool.length < 3) {
         OVERDRIVE_CARDS.forEach(od => pool.push(od));
       }
 
-      // 随机洗牌并抽取 3 张不重复卡牌
       const shuffled = pool.sort(() => Math.random() - 0.5);
       const choices = shuffled.slice(0, 3);
 
@@ -2529,7 +2532,7 @@
       const earnedStars = hpPct >= 0.7 ? 3 : (hpPct >= 0.35 ? 2 : 1);
       saveData.stars[currentStage.id] = Math.max(saveData.stars[currentStage.id] || 0, earnedStars);
 
-      const isFinalStage = currentStage.id >= 20;
+      const isFinalStage = currentStage.id >= TOTAL_STAGES;
       if (!isFinalStage && saveData.unlockedStage < currentStage.id + 1) {
         saveData.unlockedStage = currentStage.id + 1;
       }
@@ -2538,12 +2541,12 @@
 
       elVicStars.textContent = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
       elVicSub.textContent = isFinalStage
-        ? '🏆 恭喜通关全部 20 关！快去无尽模式挑战极限波次吧！'
+        ? `🏆 恭喜通关全部 ${TOTAL_STAGES} 关！快去无尽模式挑战极限波次吧！`
         : `成功击破领主，已解锁第 ${currentStage.id + 1} 关`;
       elVicTime.textContent = formatTime(elapsedTime);
       elVicKills.textContent = kills;
       elVicLv.textContent = `LV.${player.level}`;
-      btnNextStage.textContent = isFinalStage ? '重温第 20 关' : `进入第 ${currentStage.id + 1} 关`;
+      btnNextStage.textContent = isFinalStage ? `重温第 ${TOTAL_STAGES} 关` : `进入第 ${currentStage.id + 1} 关`;
 
       elVictoryOverlay.classList.add('active');
     }
@@ -2638,7 +2641,10 @@
         spawnTimer -= dt;
         const enemyCap = bossSpawned ? Math.floor(currentStage.maxEnemies * 0.55) : currentStage.maxEnemies;
         if (spawnTimer <= 0 && enemies.length < enemyCap) {
-          const batch = currentStage.id <= 4 ? 1 : (currentStage.id <= 12 ? (Math.random() < 0.45 ? 2 : 1) : 2);
+          let batch = 1;
+          if (currentStage.id >= 21) batch = Math.random() < 0.45 ? 3 : 2;
+          else if (currentStage.id > 12) batch = 2;
+          else if (currentStage.id > 4) batch = Math.random() < 0.45 ? 2 : 1;
           for (let i = 0; i < batch; i++) spawnEnemy();
           spawnTimer = currentStage.spawnInterval * (bossSpawned ? 1.55 : 1);
         }
@@ -2806,7 +2812,7 @@
         }
       }
 
-      // [NEW 9] 浮游无人机更新与自主射击
+      // 浮游无人机更新与自主射击
       if (lv.drone && drones.length > 0) {
         const oc = getWeaponOverclock(lv.drone);
         const droneDmg = (14 + oc.baseLv * 5) * oc.dmgScale;
@@ -2902,7 +2908,7 @@
           if (c.hitSet.has(e)) continue;
           if ((e.x - c.x) ** 2 + (e.y - c.y) ** 2 <= (e.radius + c.radius) ** 2) {
             c.hitSet.add(e);
-            e.slowTimer = 2.5; // 冻结减速 2.5 秒
+            e.slowTimer = 2.5;
             spawnParticles(e.x, e.y, '#67e8f9', 5, 110);
             if (damageEnemy(e, c.damage, 0, 0, '#a5f3fc')) enemies.splice(j, 1);
             c.pierce--;
@@ -2930,7 +2936,6 @@
           v.tickTimer -= dt;
           const pullRSq = v.pullRadius * v.pullRadius;
 
-          // 持续引力拉扯
           for (let j = 0; j < enemies.length; j++) {
             const e = enemies[j];
             const dx = v.x - e.x, dy = v.y - e.y;
@@ -3135,7 +3140,6 @@
               x: e.x, y: e.y, vx: (dx / dist) * 235, vy: (dy / dist) * 235,
               radius: 6.2,
               damage: Math.round(12 * (e.dmgMul || 1)),
-              // 射手弹幕改为高警示熔岩橙（严禁蓝色/青色）
               color: '#ff6a00',
               life: 3.2
             });
@@ -3163,7 +3167,6 @@
                     vy: Math.sin(a) * (isMega ? 215 : 195),
                     radius: isMega ? 7.5 : 6.5,
                     damage: Math.round((isMega ? 17 : 13) * (e.dmgMul || 1)),
-                    // Boss 弹幕改为高警示猩红 / 品红
                     color: isMega ? '#ff1e42' : '#ff2a85',
                     life: 4.0
                   });
@@ -3400,7 +3403,6 @@
         const alpha = v.arrived ? Math.min(1, v.life / 0.6) : 1;
         ctx.save();
         ctx.globalAlpha = alpha;
-        // 外圈引力场
         const grad = ctx.createRadialGradient(v.x, v.y, 4, v.x, v.y, v.pullRadius);
         grad.addColorStop(0, 'rgba(15, 5, 30, 0.95)');
         grad.addColorStop(0.32, 'rgba(147, 51, 234, 0.45)');
@@ -3411,7 +3413,6 @@
         ctx.arc(v.x, v.y, v.pullRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // 旋转吸积环
         ctx.strokeStyle = '#c084fc';
         ctx.lineWidth = 2;
         for (let arm = 0; arm < 3; arm++) {
@@ -3419,7 +3420,6 @@
           ctx.arc(v.x, v.y, v.coreRadius + 10 + arm * 8, v.spin + arm * 2.1, v.spin + arm * 2.1 + 1.4);
           ctx.stroke();
         }
-        // 黑洞奇点核心
         ctx.fillStyle = '#090414';
         ctx.strokeStyle = '#e879f9';
         ctx.lineWidth = 2.5;
@@ -3443,13 +3443,11 @@
           ctx.arc(o.x, o.y, o.radius, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-          // 收缩内圈
           ctx.beginPath();
           ctx.arc(o.x, o.y, Math.max(4, o.radius * (1 - p)), 0, Math.PI * 2);
           ctx.strokeStyle = '#fde047';
           ctx.lineWidth = 2;
           ctx.stroke();
-          // 十字准星
           ctx.beginPath();
           ctx.moveTo(o.x - o.radius * 0.5, o.y); ctx.lineTo(o.x + o.radius * 0.5, o.y);
           ctx.moveTo(o.x, o.y - o.radius * 0.5); ctx.lineTo(o.x, o.y + o.radius * 0.5);
@@ -3552,7 +3550,7 @@
         ctx.fill();
         ctx.stroke();
 
-        // 护盾重装兵：琥珀金/橙红色能量护盾（严禁蓝紫色）
+        // 护盾重装兵：琥珀金/橙红色能量护盾
         if (e.type === 'tank') {
           ctx.beginPath();
           ctx.arc(e.x, e.y, drawR + 4.5, 0, Math.PI * 2);
@@ -3711,7 +3709,7 @@
         ctx.restore();
       }
 
-      // 15) 脉冲子弹 & 敌人弹幕（敌方弹幕：高警示红/橙/品红 + 高亮白黄核心 + 红色外发光）
+      // 15) 脉冲子弹 & 敌人弹幕
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#00f0ff';
       ctx.lineWidth = 2.4;
@@ -4099,7 +4097,7 @@
     btnMenuPause.addEventListener('click', openMainMenu);
 
     btnNextStage.addEventListener('click', () => {
-      startCampaignStage(Math.min(20, currentStage.id + 1));
+      startCampaignStage(Math.min(TOTAL_STAGES, currentStage.id + 1));
     });
     btnMenuVictory.addEventListener('click', openMainMenu);
 
