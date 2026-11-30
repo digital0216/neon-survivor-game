@@ -31,6 +31,10 @@
       overscroll-behavior: none;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     #game-container {
       position: relative;
       width: 100vw;
@@ -79,7 +83,7 @@
       align-items: flex-start;
       justify-content: space-between;
       padding: 7px 10px;
-      padding-right: 114px; /* 避开右上角雷达小地图 */
+      padding-right: 114px;
       gap: 6px;
     }
 
@@ -136,7 +140,6 @@
       border-color: rgba(255, 107, 139, 0.36);
     }
 
-    /* 精确数值 HP 血条 */
     .hud-hp-row {
       display: flex;
       align-items: center;
@@ -212,6 +215,14 @@
       border-color: #00f0ff;
     }
 
+    .icon-btn.lang-hud-btn {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+
     .hud-center-col {
       display: flex;
       flex-direction: column;
@@ -242,7 +253,6 @@
       padding: 2px 7px;
     }
 
-    /* 顶部 Boss 血条 */
     #boss-hp-wrap {
       position: absolute;
       top: 94px;
@@ -290,7 +300,6 @@
       transition: width 0.1s linear;
     }
 
-    /* 通用事件横幅（Boss 降临 / 无尽波次来袭） */
     #event-banner {
       position: absolute;
       top: 144px;
@@ -303,7 +312,7 @@
       padding: 8px 28px;
       font-size: 14px;
       font-weight: 900;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       text-shadow: 0 0 12px #ff0080;
       opacity: 0;
       pointer-events: none;
@@ -325,7 +334,6 @@
       transform: translateX(-50%) scale(1);
     }
 
-    /* 左下角已装备武器与被动栏 */
     #loadout-dock {
       position: absolute;
       left: 10px;
@@ -392,7 +400,7 @@
     }
 
     /* =========================================
-       通用全屏弹窗遮罩
+       通用全屏弹窗遮罩与面板
        ========================================= */
     .overlay {
       position: absolute;
@@ -417,6 +425,7 @@
     }
 
     .panel {
+      position: relative;
       width: 100%;
       max-width: 470px;
       max-height: 92dvh;
@@ -431,95 +440,167 @@
       overflow: hidden;
     }
 
+    .lang-menu-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      background: rgba(15, 23, 42, 0.9);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      z-index: 5;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lang-menu-btn:active {
+      transform: scale(0.94);
+      background: rgba(0, 240, 255, 0.2);
+      border-color: #00f0ff;
+    }
+
     .game-title {
-      font-size: clamp(24px, 6.8vw, 34px);
+      font-size: 28px;
       font-weight: 900;
       letter-spacing: 2px;
-      background: linear-gradient(135deg, #00f0ff 0%, #60a5fa 48%, #f472b6 100%);
+      background: linear-gradient(90deg, #00f0ff, #60a5fa, #e879f9);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.4));
+      text-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
       margin-bottom: 2px;
     }
 
     .game-subtitle {
-      font-size: 10.5px;
-      letter-spacing: 3px;
-      color: rgba(148, 163, 184, 0.9);
+      font-size: 11px;
       font-weight: 700;
-      margin-bottom: 10px;
+      color: #94a3b8;
+      letter-spacing: 2.2px;
+      margin-bottom: 12px;
     }
 
-    /* 无尽模式专属入口横幅按钮 */
+    /* 无尽模式入口栏 */
+    .endless-banner-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: stretch;
+    }
+
     .endless-banner-btn {
-      width: 100%;
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 11px 14px;
-      margin-bottom: 11px;
-      border-radius: 15px;
-      border: 1.5px solid rgba(232, 121, 249, 0.65);
-      background: linear-gradient(135deg, rgba(88, 28, 135, 0.55), rgba(30, 27, 75, 0.92), rgba(15, 118, 110, 0.45));
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(232, 121, 249, 0.45);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(236, 72, 153, 0.16));
       color: #f8fafc;
       cursor: pointer;
       text-align: left;
-      box-shadow: 0 0 20px rgba(232, 121, 249, 0.24);
-      transition: transform 0.12s ease, filter 0.15s ease;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .endless-banner-btn.has-save {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.18));
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.18);
     }
 
     .endless-banner-btn:active {
-      transform: scale(0.97);
-      filter: brightness(1.12);
+      transform: scale(0.98);
     }
 
     .endless-left {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
+      min-width: 0;
     }
 
     .endless-title {
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 900;
-      color: #f5d0fe;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
     .endless-badge {
-      font-size: 9.5px;
-      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
       border-radius: 999px;
-      background: rgba(253, 224, 71, 0.2);
-      color: #fde047;
-      border: 1px solid rgba(253, 224, 71, 0.5);
+      background: rgba(232, 121, 249, 0.22);
+      border: 1px solid rgba(232, 121, 249, 0.5);
+      color: #f5d0fe;
+    }
+
+    .endless-badge.resume-tag {
+      background: rgba(74, 222, 128, 0.22);
+      border-color: rgba(74, 222, 128, 0.6);
+      color: #86efac;
     }
 
     .endless-record {
       font-size: 11px;
       color: #cbd5e1;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .endless-go {
-      flex-shrink: 0;
-      padding: 7px 12px;
+      padding: 6px 10px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #e879f9, #38bdf8);
-      color: #090b18;
-      font-size: 12px;
+      background: linear-gradient(135deg, #d946ef, #ec4899);
+      color: #ffffff;
+      font-size: 11.5px;
       font-weight: 900;
-      letter-spacing: 0.5px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(217, 70, 239, 0.38);
     }
 
-    /* 关卡简报条 */
+    .endless-banner-btn.has-save .endless-go {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.38);
+    }
+
+    .endless-fresh-btn {
+      width: 54px;
+      border-radius: 14px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(127, 29, 29, 0.35);
+      color: #fecaca;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .endless-fresh-btn:active {
+      transform: scale(0.94);
+      background: rgba(239, 68, 68, 0.38);
+    }
+
+    /* 关卡简报与选关网格 */
     .stage-info-bar {
-      background: rgba(0, 240, 255, 0.07);
-      border: 1px solid rgba(0, 240, 255, 0.24);
-      border-radius: 13px;
-      padding: 8px 11px;
+      background: rgba(10, 15, 32, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 14px;
+      padding: 9px 11px;
       margin-bottom: 10px;
       text-align: left;
     }
@@ -528,25 +609,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
+      gap: 6px;
     }
 
     .stage-info-name {
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 900;
       color: #f8fafc;
     }
 
     .stage-info-tag {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(253, 224, 71, 0.16);
       color: #fde047;
-      border: 1px solid rgba(253, 224, 71, 0.4);
-      white-space: nowrap;
     }
 
     .stage-brief-pills {
@@ -559,39 +635,40 @@
       font-size: 10.5px;
       font-weight: 700;
       padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       color: #cbd5e1;
     }
 
-    .brief-chip.hp { color: #86efac; border-color: rgba(74, 222, 128, 0.3); }
-    .brief-chip.xp { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
-    .brief-chip.boss { color: #fda4af; border-color: rgba(244, 63, 94, 0.38); }
+    .brief-chip.hp {
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.35);
+    }
 
-    /* 25关滚动选关网格 */
+    .brief-chip.xp {
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .brief-chip.boss {
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.38);
+    }
+
     .stage-grid-wrap {
-      flex: 1;
-      min-height: 132px;
-      max-height: 31dvh;
+      max-height: 215px;
       overflow-y: auto;
-      padding: 3px 2px;
+      padding: 2px 2px 6px;
       margin-bottom: 10px;
-      touch-action: pan-y;
       scrollbar-width: thin;
-      scrollbar-color: rgba(0, 240, 255, 0.4) transparent;
+      scrollbar-color: rgba(0, 240, 255, 0.35) transparent;
     }
 
     .stage-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 7px;
-    }
-
-    @media (min-width: 420px) {
-      .stage-grid {
-        grid-template-columns: repeat(5, 1fr);
-      }
     }
 
     .stage-cell {
@@ -600,120 +677,109 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 7px 3px 6px;
+      gap: 1px;
+      padding: 7px 2px 6px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.86);
       color: #e2e8f0;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .stage-cell:active:not(.locked) {
       transform: scale(0.94);
     }
 
+    .stage-cell.cleared {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(20, 83, 45, 0.22);
+    }
+
+    .stage-cell.boss-stage {
+      border-color: rgba(251, 113, 133, 0.5);
+    }
+
     .stage-cell.selected {
-      background: rgba(0, 240, 255, 0.18);
       border-color: #00f0ff;
+      background: rgba(0, 240, 255, 0.18);
       box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
     }
 
-    .stage-cell.cleared:not(.selected) {
-      border-color: rgba(74, 222, 128, 0.42);
-      background: rgba(74, 222, 128, 0.08);
-    }
-
-    .stage-cell.boss-stage:not(.locked) {
-      border-color: rgba(244, 114, 182, 0.52);
-    }
-
-    .stage-cell.boss-stage.selected {
-      border-color: #ff2a9d;
-      background: rgba(255, 42, 157, 0.22);
-      box-shadow: 0 0 16px rgba(255, 42, 157, 0.42);
-    }
-
     .stage-cell.locked {
-      opacity: 0.4;
+      opacity: 0.42;
       cursor: not-allowed;
       background: rgba(15, 23, 42, 0.5);
     }
 
+    .boss-crown {
+      position: absolute;
+      top: -4px;
+      right: -2px;
+      font-size: 10px;
+    }
+
     .stage-num {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 900;
       line-height: 1.1;
     }
 
     .stage-mini-hp {
-      font-size: 9px;
-      color: #86efac;
-      margin-top: 1px;
+      font-size: 8.5px;
+      color: #94a3b8;
+      font-weight: 700;
     }
 
     .stage-stars {
-      font-size: 9.5px;
-      margin-top: 2px;
-      letter-spacing: 0.5px;
+      font-size: 9px;
       color: #fde047;
-      min-height: 12px;
-    }
-
-    .boss-crown {
-      position: absolute;
-      top: -5px;
-      right: -3px;
-      font-size: 10.5px;
-      filter: drop-shadow(0 0 4px rgba(255, 0, 128, 0.8));
+      line-height: 1;
+      margin-top: 1px;
     }
 
     .control-hint-mini {
       font-size: 11px;
+      line-height: 1.45;
       color: #94a3b8;
-      margin-bottom: 10px;
-      line-height: 1.4;
+      margin-bottom: 11px;
     }
 
-    /* 主按钮 */
+    /* 主操作按钮 */
     .neon-btn {
       width: 100%;
-      padding: 13px 18px;
-      border-radius: 14px;
+      padding: 13px 16px;
       border: none;
-      font-size: 15.5px;
+      border-radius: 14px;
+      font-size: 15px;
       font-weight: 900;
-      letter-spacing: 1.2px;
-      color: #060913;
-      background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 50%, #818cf8 100%);
-      box-shadow: 0 6px 22px rgba(0, 240, 255, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      letter-spacing: 0.8px;
+      color: #04101c;
+      background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 55%, #818cf8 100%);
+      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.35);
       cursor: pointer;
       transition: transform 0.12s ease, filter 0.15s ease;
     }
 
     .neon-btn:active {
-      transform: scale(0.96);
-      filter: brightness(1.1);
+      transform: scale(0.97);
+      filter: brightness(1.08);
     }
 
     .neon-btn.victory {
-      background: linear-gradient(135deg, #4ade80 0%, #22d3ee 100%);
-      box-shadow: 0 6px 22px rgba(74, 222, 128, 0.4);
+      background: linear-gradient(135deg, #4ade80 0%, #10b981 55%, #06b6d4 100%);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
     }
 
     .neon-btn.secondary {
       margin-top: 9px;
-      background: rgba(255, 255, 255, 0.08);
       color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.32);
       box-shadow: none;
-      font-size: 13.5px;
-      padding: 11px 16px;
     }
 
-    /* =========================================
-       升级三选一卡牌弹窗
-       ========================================= */
+    /* 升级三选一卡牌 */
     .upgrade-header {
       margin-bottom: 12px;
     }
@@ -722,58 +788,62 @@
       font-size: 20px;
       font-weight: 900;
       color: #fde047;
-      text-shadow: 0 0 14px rgba(253, 224, 71, 0.5);
+      text-shadow: 0 0 14px rgba(253, 224, 71, 0.35);
+      margin-bottom: 4px;
     }
 
     .upgrade-sub {
-      font-size: 11.5px;
+      font-size: 12px;
       color: #94a3b8;
-      margin-top: 3px;
+      font-weight: 600;
     }
 
     .cards-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      width: 100%;
+      gap: 10px;
+      overflow-y: auto;
+      padding: 2px 0;
     }
 
     .upgrade-card {
+      width: 100%;
       display: flex;
       align-items: center;
-      gap: 11px;
-      width: 100%;
-      text-align: left;
-      padding: 11px 12px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, rgba(24, 32, 62, 0.95), rgba(14, 18, 36, 0.98));
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
       border: 1px solid rgba(0, 240, 255, 0.28);
+      background: linear-gradient(145deg, rgba(18, 28, 56, 0.94), rgba(11, 16, 34, 0.96));
+      color: #f8fafc;
+      text-align: left;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    .upgrade-card.overclock-card {
-      border-color: rgba(253, 224, 71, 0.65);
-      background: linear-gradient(135deg, rgba(66, 32, 6, 0.68), rgba(24, 18, 42, 0.98));
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .upgrade-card:active {
       transform: scale(0.97);
       border-color: #00f0ff;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
+    }
+
+    .upgrade-card.overclock-card {
+      border-color: rgba(253, 224, 71, 0.65);
+      background: linear-gradient(145deg, rgba(66, 32, 6, 0.45), rgba(17, 24, 39, 0.96));
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.16);
     }
 
     .card-icon {
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(0, 240, 255, 0.4);
+      background: rgba(8, 12, 26, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 23px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 24px;
     }
 
     .card-body {
@@ -786,72 +856,76 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .card-name-wrap {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       min-width: 0;
     }
 
     .card-name {
       font-size: 14.5px;
-      font-weight: 800;
-      color: #f8fafc;
+      font-weight: 900;
+      color: #ffffff;
     }
 
     .card-type {
       font-size: 9.5px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      white-space: nowrap;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      background: rgba(0, 240, 255, 0.16);
+      color: #7dd3fc;
     }
 
-    .card-type.weapon { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
-    .card-type.passive { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
-    .card-type.overdrive { background: rgba(250, 204, 21, 0.24); color: #fde047; }
+    .card-type.passive {
+      background: rgba(74, 222, 128, 0.16);
+      color: #86efac;
+    }
+
+    .card-type.overdrive {
+      background: rgba(253, 224, 71, 0.2);
+      color: #fde047;
+    }
 
     .card-lv {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(0, 240, 255, 0.16);
+      font-size: 11px;
+      font-weight: 900;
       color: #00f0ff;
-      border: 1px solid rgba(0, 240, 255, 0.35);
       white-space: nowrap;
     }
 
     .card-lv.new-tag {
-      background: rgba(74, 222, 128, 0.2);
-      color: #86efac;
-      border-color: rgba(74, 222, 128, 0.5);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #0284c7;
+      color: #ffffff;
     }
 
     .card-lv.oc-tag {
-      background: rgba(250, 204, 21, 0.22);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(253, 224, 71, 0.22);
+      border: 1px solid rgba(253, 224, 71, 0.55);
       color: #fde047;
-      border-color: rgba(250, 204, 21, 0.65);
     }
 
     .card-desc {
       font-size: 11.5px;
+      line-height: 1.4;
       color: #cbd5e1;
-      line-height: 1.38;
     }
 
-    /* 结算星级与统计 */
+    /* 结算统计卡片 */
     .result-stars {
-      font-size: 28px;
-      letter-spacing: 6px;
-      margin: 6px 0 4px;
+      font-size: 30px;
       color: #fde047;
-      text-shadow: 0 0 16px rgba(253, 224, 71, 0.65);
+      letter-spacing: 6px;
+      text-shadow: 0 0 18px rgba(253, 224, 71, 0.5);
+      margin: 4px 0 6px;
     }
 
     .stats-grid {
@@ -862,33 +936,28 @@
     }
 
     .stat-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(12, 18, 36, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 13px;
-      padding: 9px 6px;
+      padding: 10px 6px;
     }
 
     .stat-label {
       font-size: 10.5px;
       color: #94a3b8;
+      font-weight: 700;
       margin-bottom: 4px;
     }
 
     .stat-num {
       font-size: 16px;
-      font-weight: 800;
-      color: #fff;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
-    }
-
-    .hidden {
-      display: none !important;
     }
   </style>
 </head>
 <body>
   <div id="game-container">
-    <!-- 主游戏画布 -->
     <canvas id="gameCanvas"></canvas>
 
     <!-- 顶部 HUD -->
@@ -896,28 +965,29 @@
       <div class="xp-bar-wrap">
         <div id="xp-bar-fill"></div>
       </div>
+
       <div class="hud-top-bar">
         <div class="hud-left-col">
           <div class="hud-pills-row">
             <div class="pill pill-stage" id="hud-stage">第1关</div>
             <div class="pill pill-lv" id="hud-lv">LV.1</div>
-            <div class="pill pill-kills">☠ <span id="hud-kills">0</span></div>
+            <div class="pill pill-kills">☠️ <span id="hud-kills">0</span></div>
           </div>
 
-          <!-- 精确数值 HP 血条 + 控制按钮 -->
           <div class="hud-hp-row">
             <div class="hp-bar-box" id="hud-hp-box">
               <div id="hud-hp-fill"></div>
               <div id="hud-hp-text">55 / 55</div>
             </div>
+
             <div class="hud-ctrl-row">
-              <button class="icon-btn" id="btn-pause" aria-label="暂停" title="暂停游戏">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <button class="icon-btn" id="btn-pause" aria-label="暂停">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                   <rect x="6" y="4" width="4" height="16" rx="1"></rect>
                   <rect x="14" y="4" width="4" height="16" rx="1"></rect>
                 </svg>
               </button>
-              <button class="icon-btn" id="btn-mute" aria-label="音效开关" title="音效开关">
+              <button class="icon-btn" id="btn-mute" aria-label="静音">
                 <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                   <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -929,6 +999,7 @@
                   <line x1="17" y1="9" x2="23" y2="15"></line>
                 </svg>
               </button>
+              <button class="icon-btn lang-hud-btn" id="btn-lang-hud" aria-label="切换语言" title="Switch Language">EN</button>
             </div>
           </div>
         </div>
@@ -951,7 +1022,7 @@
       </div>
     </div>
 
-    <!-- 事件横幅（Boss 降临 / 无尽波次来袭） -->
+    <!-- 事件横幅 -->
     <div id="event-banner">⚠️ 警告：关卡领主降临！</div>
 
     <!-- 左下角已装备武器与被动栏 -->
@@ -960,22 +1031,29 @@
       <div class="dock-row" id="passive-dock"></div>
     </div>
 
-    <!-- 主菜单：闯关模式 (25关) + 无尽模式 -->
+    <!-- 主菜单：闯关模式 (25关) + 无尽模式（含断点续传） -->
     <div class="overlay active" id="start-overlay">
       <div class="panel">
-        <div class="game-title">霓虹幸存者</div>
-        <div class="game-subtitle">无尽突围 · NEON SURVIVOR</div>
+        <button class="lang-menu-btn" id="btn-lang-menu" aria-label="切换语言">🌐 EN</button>
+        <div class="game-title" id="menu-game-title">霓虹幸存者</div>
+        <div class="game-subtitle" id="menu-game-subtitle">无尽突围 · NEON SURVIVOR</div>
 
-        <!-- 专属无尽模式入口 -->
-        <button class="endless-banner-btn" id="btn-endless">
-          <div class="endless-left">
-            <div class="endless-title">
-              ♾️ 无尽模式 <span class="endless-badge">无限超频升级</span>
+        <!-- 专属无尽模式入口（支持读取上次退出的波次存档） -->
+        <div class="endless-banner-box">
+          <button class="endless-banner-btn" id="btn-endless">
+            <div class="endless-left">
+              <div class="endless-title" id="endless-title-text">
+                ♾️ 无尽模式 <span class="endless-badge" id="endless-badge-text">自动存档续关</span>
+              </div>
+              <div class="endless-record" id="endless-record-text">最高波次：第 0 波 · 最高分：0</div>
             </div>
-            <div class="endless-record" id="endless-record-text">最高波次：第 0 波 · 最高分：0</div>
-          </div>
-          <div class="endless-go">立即开战</div>
-        </button>
+            <div class="endless-go" id="endless-go-text">立即开战</div>
+          </button>
+          <button class="endless-fresh-btn hidden" id="btn-endless-fresh" title="清空当前进度从第1波重开">
+            <span style="font-size:14px;">🔄</span>
+            <span id="endless-fresh-label">新开</span>
+          </button>
+        </div>
 
         <!-- 选定关卡简报 -->
         <div class="stage-info-bar">
@@ -996,9 +1074,9 @@
           <div class="stage-grid" id="stage-grid"></div>
         </div>
 
-        <div class="control-hint-mini">
-          单指拖动/WASD走位 · 最多装配6种武器 · 突破Lv.5可无限超频<br/>
-          高难关卡血量与升级速度同步提升，右上角雷达实时定位Boss与补给
+        <div class="control-hint-mini" id="menu-control-hint">
+          无尽模式自动保存波次、等级与武器，退出重启可随时接关<br/>
+          单指拖动/WASD走位 · 最多装配6种武器 · 突破Lv.5可无限超频
         </div>
 
         <button class="neon-btn" id="btn-start">开始第 1 关</button>
@@ -1019,31 +1097,31 @@
     <!-- 暂停界面 -->
     <div class="overlay" id="pause-overlay">
       <div class="panel">
-        <div class="game-title" style="font-size:26px; margin-bottom:6px;">游戏已暂停</div>
+        <div class="game-title" id="pause-title" style="font-size:26px; margin-bottom:6px;">游戏已暂停</div>
         <div class="upgrade-sub" style="margin-bottom:18px;" id="pause-stage-desc">当前正在挑战第 1 关</div>
         <button class="neon-btn" id="btn-resume">继续突围</button>
-        <button class="neon-btn secondary" id="btn-restart-pause">重新开始</button>
-        <button class="neon-btn secondary" id="btn-menu-pause">返回主菜单</button>
+        <button class="neon-btn secondary" id="btn-restart-pause">重新开始（清零重开）</button>
+        <button class="neon-btn secondary" id="btn-menu-pause">保存并返回主菜单</button>
       </div>
     </div>
 
     <!-- 闯关胜利界面 -->
     <div class="overlay" id="victory-overlay">
       <div class="panel">
-        <div class="game-title" style="font-size:28px;">🎉 关卡突破！</div>
+        <div class="game-title" id="vic-title" style="font-size:28px;">🎉 关卡突破！</div>
         <div class="result-stars" id="vic-stars">★★★</div>
         <div class="upgrade-sub" id="vic-sub">成功消灭领主，已解锁下一关</div>
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-label">本关用时</div>
+            <div class="stat-label" id="vic-stat1-label">本关用时</div>
             <div class="stat-num" id="vic-time" style="color:#00f0ff;">00:45</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">总击杀</div>
+            <div class="stat-label" id="vic-stat2-label">总击杀</div>
             <div class="stat-num" id="vic-kills" style="color:#ff6b8b;">0</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">最终等级</div>
+            <div class="stat-label" id="vic-stat3-label">最终等级</div>
             <div class="stat-num" id="vic-lv" style="color:#fde047;">LV.1</div>
           </div>
         </div>
@@ -1078,33 +1156,33 @@
   </div>
 
   <script>
-    /**
-     * =========================================================================
-     * 霓虹幸存者：无尽突围 (NEON SURVIVOR: ENDLESS BREAKOUT)
-     * 100% 离线单文件 HTML5 Canvas + Web Audio API
-     * 特性：25关闯关模式 + 无尽波次模式 + 动态HP/经验倍率 + 12种武器无限超频 + 右上角雷达
-     * =========================================================================
-     */
+    // ---------- 1. 语言系统与 25 关关卡配置 ----------
+    const LANG_KEY = 'neon_survivor_lang_v1';
+    let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'zh';
 
-    // ---------- 1. 25 关关卡配置（含精确动态 HP 与 XP 倍率曲线） ----------
+    function L(zhText, enText) {
+      return currentLang === 'en' ? enText : zhText;
+    }
+
     const TOTAL_STAGES = 25;
 
     const STAGE_THEMES = [
-      { title: '霓虹边缘', wallColor: '#00f0ff', gridColor: 'rgba(0, 240, 255, 0.08)', bossName: '边缘哨兵' },
-      { title: '赛博废墟', wallColor: '#a855f7', gridColor: 'rgba(168, 85, 247, 0.08)', bossName: '废墟屠夫' },
-      { title: '量子核心', wallColor: '#f59e0b', gridColor: 'rgba(245, 158, 11, 0.08)', bossName: '量子仲裁者' },
-      { title: '终焉矩阵', wallColor: '#ff2a6d', gridColor: 'rgba(255, 42, 109, 0.085)', bossName: '矩阵主宰' },
-      { title: '奇点终域', wallColor: '#fde047', gridColor: 'rgba(253, 224, 71, 0.08)', bossName: '奇点毁灭者' }
+      { title: '霓虹边缘', titleEn: 'Neon Rim', wallColor: '#00f0ff', gridColor: 'rgba(0, 240, 255, 0.08)', bossName: '边缘哨兵', bossNameEn: 'Rim Sentinel' },
+      { title: '赛博废墟', titleEn: 'Cyber Ruins', wallColor: '#a855f7', gridColor: 'rgba(168, 85, 247, 0.08)', bossName: '废墟屠夫', bossNameEn: 'Ruin Butcher' },
+      { title: '量子核心', titleEn: 'Quantum Core', wallColor: '#f59e0b', gridColor: 'rgba(245, 158, 11, 0.08)', bossName: '量子仲裁者', bossNameEn: 'Quantum Arbiter' },
+      { title: '终焉矩阵', titleEn: 'Final Matrix', wallColor: '#ff2a6d', gridColor: 'rgba(255, 42, 109, 0.085)', bossName: '矩阵主宰', bossNameEn: 'Matrix Overlord' },
+      { title: '奇点终域', titleEn: 'Singularity End', wallColor: '#fde047', gridColor: 'rgba(253, 224, 71, 0.08)', bossName: '奇点毁灭者', bossNameEn: 'Singularity Destroyer' }
     ];
 
     const ENDLESS_THEME = {
       title: '无尽深渊',
+      titleEn: 'Endless Abyss',
       wallColor: '#e879f9',
       gridColor: 'rgba(232, 121, 249, 0.075)',
-      bossName: '深渊毁灭者'
+      bossName: '深渊毁灭者',
+      bossNameEn: 'Abyss Destroyer'
     };
 
-    // 25 关基础血量曲线：1-4关 55~85，5-12关 95~155，13-20关 165~240，21-25关 252~300
     const STAGE_BASE_HP = [
       55, 65, 75, 85,
       95, 104, 112, 121, 129, 138, 146, 155,
@@ -1112,7 +1190,6 @@
       252, 264, 276, 288, 300
     ];
 
-    // 25 关经验加速倍率：1-4关 1.0x，5-9关 1.3~1.6x，10-14关 1.8~2.2x，15-20关 2.4~3.2x，21-25关 3.36~4.0x
     const STAGE_XP_MULT = [
       1.0, 1.0, 1.0, 1.0,
       1.3, 1.38, 1.45, 1.53, 1.6,
@@ -1141,10 +1218,13 @@
 
       STAGES.push({
         id: i,
+        themeIdx,
         name: `第${i}关 · ${theme.title}`,
+        nameEn: `Stage ${i} · ${theme.titleEn}`,
         theme,
         isMegaBoss,
         bossTitle: isMegaBoss ? `👑 巨型${theme.bossName} MK-${themeIdx + 1}` : `⚡ 精英${theme.bossName}`,
+        bossTitleEn: isMegaBoss ? `👑 Mega ${theme.bossNameEn} MK-${themeIdx + 1}` : `⚡ Elite ${theme.bossNameEn}`,
         baseHp: STAGE_BASE_HP[i - 1],
         xpMult: STAGE_XP_MULT[i - 1],
         mapW: mapSize,
@@ -1159,8 +1239,18 @@
       });
     }
 
-    // ---------- 2. 存档系统 (localStorage) ----------
+    function getStageName(st) {
+      return currentLang === 'en' ? st.nameEn : st.name;
+    }
+
+    function getStageBossTitle(st) {
+      return currentLang === 'en' ? st.bossTitleEn : st.bossTitle;
+    }
+
+    // ---------- 2. 永久存档 + 无尽断点续传存档 (localStorage) ----------
     const SAVE_KEY = 'neon_survivor_endless_v2';
+    const ENDLESS_RUN_KEY = 'neon_survivor_endless_run_v1';
+
     let saveData = {
       unlockedStage: 1,
       stars: {},
@@ -1186,6 +1276,65 @@
     function persistSave() {
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+      } catch (e) {}
+    }
+
+    function getEndlessRunSave() {
+      try {
+        const raw = localStorage.getItem(ENDLESS_RUN_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !data.player || data.player.hp <= 0 || !data.endlessWave) return null;
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveEndlessRunSnapshot() {
+      if (gameMode !== 'ENDLESS' || !player || player.hp <= 0) return;
+      if (gameState === 'GAMEOVER' || gameState === 'MENU') return;
+      try {
+        const snapshot = {
+          version: 1,
+          savedAt: Date.now(),
+          endlessWave,
+          endlessScore,
+          elapsedTime,
+          waveRemaining,
+          kills,
+          pickupTimer,
+          waveBossDefeated: endlessWave % 5 === 0 && !activeBoss && bossSpawned,
+          player: {
+            x: player.x,
+            y: player.y,
+            hp: player.hp,
+            maxHp: player.maxHp,
+            speedMult: player.speedMult,
+            dmgMult: player.dmgMult,
+            cdMult: player.cdMult,
+            xpMult: player.xpMult,
+            pickupRadius: player.pickupRadius,
+            facingAngle: player.facingAngle,
+            level: player.level,
+            xp: player.xp,
+            xpToNext: player.xpToNext,
+            levels: { ...player.levels }
+          },
+          gems: gems.slice(0, 140).map(g => ({
+            x: g.x, y: g.y, value: g.value, color: g.color, radius: g.radius
+          })),
+          pickups: pickups.map(pk => ({
+            kind: pk.kind, x: pk.x, y: pk.y, radius: pk.radius
+          }))
+        };
+        localStorage.setItem(ENDLESS_RUN_KEY, JSON.stringify(snapshot));
+      } catch (e) {}
+    }
+
+    function clearEndlessRunSave() {
+      try {
+        localStorage.removeItem(ENDLESS_RUN_KEY);
       } catch (e) {}
     }
 
@@ -1309,34 +1458,31 @@
     const MAX_ACTIVE_WEAPONS = 6;
 
     const UPGRADE_CATALOG = [
-      // === 12 种霓虹武器（均可突破 Lv.5 进入无限超频）===
-      { id: 'pulse', type: 'weapon', name: '脉冲射线', icon: '🔫', color: '#00f0ff', desc: '自动瞄准发射高速霓虹脉冲弹；升级增加弹道、穿透与射速' },
-      { id: 'blades', type: 'weapon', name: '回旋光刃', icon: '🌀', color: '#34d399', desc: '召唤高速环绕的能量光刃，持续切割并击退贴身敌人' },
-      { id: 'lightning', type: 'weapon', name: '连锁雷电', icon: '⚡', color: '#38bdf8', desc: '释放高压闪电链在多个敌群间跳跃，瞬间清理密集怪潮' },
-      { id: 'missile', type: 'weapon', name: '追踪导弹', icon: '🚀', color: '#fb923c', desc: '发射带霓虹尾焰的自动追踪导弹，命中后触发范围爆破' },
-      { id: 'molotov', type: 'weapon', name: '等离子燃烧瓶', icon: '🔥', color: '#f97316', desc: '向敌群投掷燃烧瓶，在地面形成持续灼烧的等离子火池' },
-      { id: 'laser', type: 'weapon', name: '穿透激光炮', icon: '☄️', color: '#f43f5e', desc: '向最近敌人轰出高能粗激光束，贯穿整条直线上的所有敌人' },
-      { id: 'saw', type: 'weapon', name: '回旋锯片', icon: '⚙️', color: '#facc15', desc: '投出高速旋转的霓虹锯片，穿透敌阵后再回旋飞回手中' },
-      { id: 'emp', type: 'weapon', name: '电磁脉冲波', icon: '💥', color: '#c084fc', desc: '周期性向外释放紫红震荡波，大范围击退并重创周围敌人' },
-      { id: 'drone', type: 'weapon', name: '浮游无人机', icon: '🛸', color: '#22d3ee', desc: '召唤自主悬停的赛博无人机，独立锁定周边敌群高速连射激光镖' },
-      { id: 'cryo', type: 'weapon', name: '寒冰新星', icon: '❄️', color: '#67e8f9', desc: '发射穿透冰晶碎片，命中后冻结减速敌人 45% 持续 2.5 秒' },
-      { id: 'vortex', type: 'weapon', name: '黑洞奇点', icon: '🕳️', color: '#a855f7', desc: '发射暗紫引力奇点球，强力拉扯周围敌人向中心聚拢并持续碾压' },
-      { id: 'orbital', type: 'weapon', name: '轨道天基炮', icon: '🛰️', color: '#fb7185', desc: '红框锁定密集敌群，短暂蓄能后降下巨型天基光束引发毁灭爆破' },
+      { id: 'pulse', type: 'weapon', name: '脉冲射线', nameEn: 'Pulse Blaster', icon: '🔫', color: '#00f0ff', desc: '自动瞄准发射高速霓虹脉冲弹；升级增加弹道、穿透与射速', descEn: 'Auto-fires high-speed neon pulse bolts; upgrades add projectiles, pierce & fire rate.' },
+      { id: 'blades', type: 'weapon', name: '回旋光刃', nameEn: 'Orbital Blades', icon: '🌀', color: '#34d399', desc: '召唤高速环绕的能量光刃，持续切割并击退贴身敌人', descEn: 'Summons orbiting energy blades that slice and knock back nearby enemies.' },
+      { id: 'lightning', type: 'weapon', name: '连锁雷电', nameEn: 'Chain Lightning', icon: '⚡', color: '#38bdf8', desc: '释放高压闪电链在多个敌群间跳跃，瞬间清理密集怪潮', descEn: 'Unleashes arcing lightning that jumps across multiple enemies in crowds.' },
+      { id: 'missile', type: 'weapon', name: '追踪导弹', nameEn: 'Homing Missiles', icon: '🚀', color: '#fb923c', desc: '发射带霓虹尾焰的自动追踪导弹，命中后触发范围爆破', descEn: 'Launches homing neon missiles that detonate for AoE blast damage.' },
+      { id: 'molotov', type: 'weapon', name: '等离子燃烧瓶', nameEn: 'Plasma Molotov', icon: '🔥', color: '#f97316', desc: '向敌群投掷燃烧瓶，在地面形成持续灼烧的等离子火池', descEn: 'Throws plasma flasks that leave burning fire pools on the ground.' },
+      { id: 'laser', type: 'weapon', name: '穿透激光炮', nameEn: 'Piercing Laser', icon: '☄️', color: '#f43f5e', desc: '向最近敌人轰出高能粗激光束，贯穿整条直线上的所有敌人', descEn: 'Fires a massive high-energy laser beam piercing all enemies in a line.' },
+      { id: 'saw', type: 'weapon', name: '回旋锯片', nameEn: 'Boomerang Saw', icon: '⚙️', color: '#facc15', desc: '投出高速旋转的霓虹锯片，穿透敌阵后再回旋飞回手中', descEn: 'Hurls spinning neon saws that pierce through enemies and return to you.' },
+      { id: 'emp', type: 'weapon', name: '电磁脉冲波', nameEn: 'EMP Shockwave', icon: '💥', color: '#c084fc', desc: '周期性向外释放紫红震荡波，大范围击退并重创周围敌人', descEn: 'Emits a periodic shockwave that blasts back and damages surrounding foes.' },
+      { id: 'drone', type: 'weapon', name: '浮游无人机', nameEn: 'Cyber Drone', icon: '🛸', color: '#22d3ee', desc: '召唤自主悬停的赛博无人机，独立锁定周边敌群高速连射激光镖', descEn: 'Deploys autonomous hover drones that lock on and rapid-fire laser darts.' },
+      { id: 'cryo', type: 'weapon', name: '寒冰新星', nameEn: 'Cryo Nova', icon: '❄️', color: '#67e8f9', desc: '发射穿透冰晶碎片，命中后冻结减速敌人 45% 持续 2.5 秒', descEn: 'Fires piercing frost shards that chill and slow enemies by 45% for 2.5s.' },
+      { id: 'vortex', type: 'weapon', name: '黑洞奇点', nameEn: 'Gravity Vortex', icon: '🕳️', color: '#a855f7', desc: '发射暗紫引力奇点球，强力拉扯周围敌人向中心聚拢并持续碾压', descEn: 'Deploys a gravity singularity that pulls enemies inward and crushes them.' },
+      { id: 'orbital', type: 'weapon', name: '轨道天基炮', nameEn: 'Orbital Strike', icon: '🛰️', color: '#fb7185', desc: '红框锁定密集敌群，短暂蓄能后降下巨型天基光束引发毁灭爆破', descEn: 'Locks onto enemy clusters and calls down a devastating orbital beam.' },
 
-      // === 5 种核心被动 ===
-      { id: 'p_hp', type: 'passive', name: '纳米护甲', icon: '🛡️', color: '#4ade80', maxLv: 5, desc: '最大生命值永久 +30，并立刻回复 35% 生命值' },
-      { id: 'p_speed', type: 'passive', name: '量子引擎', icon: '👟', color: '#2dd4bf', maxLv: 5, desc: '角色移动速度永久提升 +12%，走位躲弹幕更丝滑' },
-      { id: 'p_cd', type: 'passive', name: '超导核心', icon: '⏱️', color: '#a78bfa', maxLv: 5, desc: '所有武器的攻击冷却缩短 -10%，火力输出更密集' },
-      { id: 'p_dmg', type: 'passive', name: '高能过载', icon: '💪', color: '#fb7185', maxLv: 5, desc: '全局武器伤害永久提升 +18%' },
-      { id: 'p_magnet', type: 'passive', name: '磁力力场', icon: '🧲', color: '#38bdf8', maxLv: 5, desc: '经验宝石与掉落物的吸取范围扩大 +40%' }
+      { id: 'p_hp', type: 'passive', name: '纳米护甲', nameEn: 'Nano Armor', icon: '🛡️', color: '#4ade80', maxLv: 5, desc: '最大生命值永久 +30，并立刻回复 35% 生命值', descEn: 'Permanently increases Max HP by +30 and heals 35% HP immediately.' },
+      { id: 'p_speed', type: 'passive', name: '量子引擎', nameEn: 'Quantum Engine', icon: '👟', color: '#2dd4bf', maxLv: 5, desc: '角色移动速度永久提升 +12%，走位躲弹幕更丝滑', descEn: 'Permanently increases movement speed by +12% for smoother dodging.' },
+      { id: 'p_cd', type: 'passive', name: '超导核心', nameEn: 'Superconductor', icon: '⏱️', color: '#a78bfa', maxLv: 5, desc: '所有武器的攻击冷却缩短 -10%，火力输出更密集', descEn: 'Reduces all weapon cooldowns by -10% for denser firepower.' },
+      { id: 'p_dmg', type: 'passive', name: '高能过载', nameEn: 'Power Overdrive', icon: '💪', color: '#fb7185', maxLv: 5, desc: '全局武器伤害永久提升 +18%', descEn: 'Permanently increases all weapon damage by +18%.' },
+      { id: 'p_magnet', type: 'passive', name: '磁力力场', nameEn: 'Magnet Field', icon: '🧲', color: '#38bdf8', maxLv: 5, desc: '经验宝石与掉落物的吸取范围扩大 +40%', descEn: 'Expands XP gem and pickup collection radius by +40%.' }
     ];
 
-    // 无限可重复叠加的超频强化卡（无尽模式及满被动后随时出现）
     const OVERDRIVE_CARDS = [
-      { id: 'od_fury', type: 'overdrive', name: '狂暴超频', icon: '⚡', color: '#fde047', desc: '无限叠加：全局伤害 +22%，全武器冷却再缩短 -8%' },
-      { id: 'od_quantum', type: 'overdrive', name: '量子核心', icon: '💠', color: '#38bdf8', desc: '无限叠加：经验获取速度 +25%，磁力吸取范围 +20%' },
-      { id: 'od_armor', type: 'overdrive', name: '纳米装甲', icon: '🔋', color: '#4ade80', desc: '无限叠加：最大生命值 +35，并立刻回复 35% 生命值' },
-      { id: 'od_repair', type: 'overdrive', name: '极速修复', icon: '❤️‍🩹', color: '#fb7185', desc: '无限叠加：立刻回复 60% 生命值，且移动速度 +6%' }
+      { id: 'od_fury', type: 'overdrive', name: '狂暴超频', nameEn: 'Fury Overclock', icon: '⚡', color: '#fde047', desc: '无限叠加：全局伤害 +22%，全武器冷却再缩短 -8%', descEn: 'Infinite stack: +22% global damage & -8% all weapon cooldowns.' },
+      { id: 'od_quantum', type: 'overdrive', name: '量子核心', nameEn: 'Quantum Surge', icon: '💠', color: '#38bdf8', desc: '无限叠加：经验获取速度 +25%，磁力吸取范围 +20%', descEn: 'Infinite stack: +25% XP gain rate & +20% magnet pickup range.' },
+      { id: 'od_armor', type: 'overdrive', name: '纳米装甲', nameEn: 'Nano Plating', icon: '🔋', color: '#4ade80', desc: '无限叠加：最大生命值 +35，并立刻回复 35% 生命值', descEn: 'Infinite stack: +35 Max HP & immediately restore 35% HP.' },
+      { id: 'od_repair', type: 'overdrive', name: '极速修复', nameEn: 'Rapid Repair', icon: '❤️‍🩹', color: '#fb7185', desc: '无限叠加：立刻回复 60% 生命值，且移动速度 +6%', descEn: 'Infinite stack: Immediately heal 60% HP & +6% movement speed.' }
     ];
 
     const WEAPON_IDS = UPGRADE_CATALOG.filter(u => u.type === 'weapon').map(u => u.id);
@@ -1376,7 +1522,14 @@
     const elGameOverOverlay = document.getElementById('gameover-overlay');
 
     const btnEndless = document.getElementById('btn-endless');
+    const btnEndlessFresh = document.getElementById('btn-endless-fresh');
+    const elEndlessFreshLabel = document.getElementById('endless-fresh-label');
+    const elEndlessTitleText = document.getElementById('endless-title-text');
     const elEndlessRecordText = document.getElementById('endless-record-text');
+    const elEndlessGoText = document.getElementById('endless-go-text');
+    const elMenuGameTitle = document.getElementById('menu-game-title');
+    const elMenuGameSubtitle = document.getElementById('menu-game-subtitle');
+    const elMenuControlHint = document.getElementById('menu-control-hint');
     const elStageGrid = document.getElementById('stage-grid');
     const elMenuStageTitle = document.getElementById('menu-stage-title');
     const elMenuStageTag = document.getElementById('menu-stage-tag');
@@ -1385,16 +1538,23 @@
 
     const btnPause = document.getElementById('btn-pause');
     const btnMute = document.getElementById('btn-mute');
+    const btnLangHud = document.getElementById('btn-lang-hud');
+    const btnLangMenu = document.getElementById('btn-lang-menu');
     const iconSoundOn = document.getElementById('icon-sound-on');
     const iconSoundOff = document.getElementById('icon-sound-off');
 
+    const elPauseTitle = document.getElementById('pause-title');
     const elPauseStageDesc = document.getElementById('pause-stage-desc');
     const btnResume = document.getElementById('btn-resume');
     const btnRestartPause = document.getElementById('btn-restart-pause');
     const btnMenuPause = document.getElementById('btn-menu-pause');
 
+    const elVicTitle = document.getElementById('vic-title');
     const elVicStars = document.getElementById('vic-stars');
     const elVicSub = document.getElementById('vic-sub');
+    const elVicStat1Label = document.getElementById('vic-stat1-label');
+    const elVicStat2Label = document.getElementById('vic-stat2-label');
+    const elVicStat3Label = document.getElementById('vic-stat3-label');
     const elVicTime = document.getElementById('vic-time');
     const elVicKills = document.getElementById('vic-kills');
     const elVicLv = document.getElementById('vic-lv');
@@ -1417,22 +1577,20 @@
     let viewH = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // 'MENU' | 'PLAYING' | 'LEVELUP' | 'PAUSED' | 'VICTORY' | 'GAMEOVER'
     let gameState = 'MENU';
-    let gameMode = 'CAMPAIGN'; // 'CAMPAIGN' | 'ENDLESS'
+    let gameMode = 'CAMPAIGN';
     let lastTimestamp = 0;
 
-    // 当前局配置
     let currentStage = STAGES[0];
     let mapW = 1400;
     let mapH = 1400;
     let activeTheme = STAGE_THEMES[0];
 
-    // 无尽模式专属状态
     let endlessWave = 1;
     let endlessScore = 0;
+    let endlessClearNotified = false;
+    let currentUpgradeChoices = [];
 
-    // 实体数组
     let player = null;
     let enemies = [];
     let enemyBullets = [];
@@ -1454,7 +1612,6 @@
     let particles = [];
     let floatTexts = [];
 
-    // 关卡/波次计时变量
     let elapsedTime = 0;
     let waveRemaining = 35;
     let bossSpawned = false;
@@ -1462,10 +1619,10 @@
     let kills = 0;
     let spawnTimer = 0;
     let pickupTimer = 14;
+    let autoSaveTimer = 0;
     let screenShake = 0;
     let bannerTimer = 0;
 
-    // 虚拟摇杆
     const joystick = {
       active: false,
       pointerId: null,
@@ -1525,9 +1682,92 @@
       bannerTimer = duration;
     }
 
-    // ---------- 8. 主菜单渲染 ----------
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
+      document.title = L('霓虹幸存者：无尽突围', 'Neon Survivor: Endless Breakout');
+
+      btnLangHud.textContent = currentLang === 'en' ? '中' : 'EN';
+      btnLangMenu.textContent = currentLang === 'en' ? '🌐 中文' : '🌐 EN';
+
+      elMenuGameTitle.textContent = L('霓虹幸存者', 'NEON SURVIVOR');
+      elMenuGameSubtitle.textContent = L('无尽突围 · NEON SURVIVOR', 'ENDLESS BREAKOUT · ARCADE');
+      elEndlessFreshLabel.textContent = L('新开', 'New');
+      btnEndlessFresh.title = L('清空当前进度从第1波重开', 'Clear current save and restart from Wave 1');
+      elMenuControlHint.innerHTML = L(
+        '无尽模式自动保存波次、等级与武器，退出重启可随时接关<br/>单指拖动/WASD走位 · 最多装配6种武器 · 突破Lv.5可无限超频',
+        'Endless mode auto-saves wave, level & gear — resume anytime<br/>Drag / WASD to move · Up to 6 weapons · Overclock past Lv.5'
+      );
+
+      elPauseTitle.textContent = L('游戏已暂停', 'PAUSED');
+      btnResume.textContent = L('继续突围', 'Resume');
+      btnRestartPause.textContent = L('重新开始（清零重开）', 'Restart Run');
+      btnMenuPause.textContent = L('保存并返回主菜单', 'Save & Main Menu');
+
+      elVicTitle.textContent = L('🎉 关卡突破！', '🎉 STAGE CLEARED!');
+      elVicStat1Label.textContent = L('本关用时', 'Time');
+      elVicStat2Label.textContent = L('总击杀', 'Kills');
+      elVicStat3Label.textContent = L('最终等级', 'Level');
+      btnMenuVictory.textContent = L('返回主菜单', 'Main Menu');
+
+      btnRestart.textContent = L('再来一局', 'Play Again');
+      btnMenuOver.textContent = L('返回主菜单', 'Main Menu');
+
+      if (activeBoss) {
+        elBossHpName.textContent = gameMode === 'ENDLESS'
+          ? L(`👑 第${endlessWave}波 · 深渊毁灭者`, `👑 Wave ${endlessWave} · Abyss Destroyer`)
+          : getStageBossTitle(currentStage);
+      }
+
+      if (gameState === 'MENU') {
+        renderStageMenu();
+      } else {
+        updateHUD();
+        if (gameState === 'LEVELUP' && currentUpgradeChoices.length > 0) {
+          renderUpgradeCards(currentUpgradeChoices);
+        } else if (gameState === 'PAUSED') {
+          elPauseStageDesc.textContent = gameMode === 'ENDLESS'
+            ? L(`当前正在挑战 无尽模式 · WAVE ${endlessWave}（进度已自动保存）`, `Endless Mode · WAVE ${endlessWave} (Auto-saved)`)
+            : L(`当前正在挑战 ${getStageName(currentStage)}`, `Playing ${getStageName(currentStage)}`);
+        }
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      try {
+        localStorage.setItem(LANG_KEY, currentLang);
+      } catch (e) {}
+      applyLanguageUI();
+    }
+
+    // ---------- 8. 主菜单渲染（自动检测无尽模式断点存档） ----------
     function renderStageMenu() {
-      elEndlessRecordText.textContent = `最高波次：第 ${saveData.endlessBestWave} 波 · 最高分：${saveData.endlessBestScore}`;
+      const savedRun = getEndlessRunSave();
+      if (savedRun) {
+        btnEndless.classList.add('has-save');
+        btnEndlessFresh.classList.remove('hidden');
+        elEndlessTitleText.innerHTML = L(
+          `♾️ 无尽模式 <span class="endless-badge resume-tag">存档 · 第 ${savedRun.endlessWave} 波</span>`,
+          `♾️ Endless <span class="endless-badge resume-tag">Saved · Wave ${savedRun.endlessWave}</span>`
+        );
+        elEndlessRecordText.textContent = L(
+          `Lv.${savedRun.player.level} · HP ${Math.ceil(savedRun.player.hp)}/${Math.ceil(savedRun.player.maxHp)} · 最高波次 ${saveData.endlessBestWave}`,
+          `Lv.${savedRun.player.level} · HP ${Math.ceil(savedRun.player.hp)}/${Math.ceil(savedRun.player.maxHp)} · Best Wave ${saveData.endlessBestWave}`
+        );
+        elEndlessGoText.textContent = L(`继续第${savedRun.endlessWave}波`, `Resume W${savedRun.endlessWave}`);
+      } else {
+        btnEndless.classList.remove('has-save');
+        btnEndlessFresh.classList.add('hidden');
+        elEndlessTitleText.innerHTML = L(
+          `♾️ 无尽模式 <span class="endless-badge">自动存档续关</span>`,
+          `♾️ Endless Mode <span class="endless-badge">Auto-Save</span>`
+        );
+        elEndlessRecordText.textContent = L(
+          `最高波次：第 ${saveData.endlessBestWave} 波 · 最高分：${saveData.endlessBestScore}`,
+          `Best Wave: ${saveData.endlessBestWave} · Best Score: ${saveData.endlessBestScore}`
+        );
+        elEndlessGoText.textContent = L('立即开战', 'Play Now');
+      }
 
       elStageGrid.innerHTML = '';
       STAGES.forEach(st => {
@@ -1564,19 +1804,26 @@
       });
 
       const sel = STAGES[saveData.selectedStage - 1];
-      elMenuStageTitle.textContent = sel.name;
+      elMenuStageTitle.textContent = getStageName(sel);
       const stStars = saveData.stars[sel.id] || 0;
-      elMenuStageTag.textContent = stStars > 0 ? `已通关 ${'★'.repeat(stStars)}` : '待突围';
+      elMenuStageTag.textContent = stStars > 0
+        ? L(`已通关 ${'★'.repeat(stStars)}`, `Cleared ${'★'.repeat(stStars)}`)
+        : L('待突围', 'Ready');
       elMenuStageChips.innerHTML = `
-        <span class="brief-chip hp">❤️ 基础HP ${sel.baseHp}</span>
-        <span class="brief-chip xp">⚡ 经验 ×${sel.xpMult.toFixed(sel.xpMult % 1 === 0 ? 1 : 2)}</span>
+        <span class="brief-chip hp">${L(`❤️ 基础HP ${sel.baseHp}`, `❤️ Base HP ${sel.baseHp}`)}</span>
+        <span class="brief-chip xp">${L(`⚡ 经验 ×${sel.xpMult.toFixed(sel.xpMult % 1 === 0 ? 1 : 2)}`, `⚡ XP ×${sel.xpMult.toFixed(sel.xpMult % 1 === 0 ? 1 : 2)}`)}</span>
         <span class="brief-chip">🗺️ ${sel.mapW}×${sel.mapH}</span>
-        <span class="brief-chip boss">${sel.isMegaBoss ? '👑 巨型弹幕Boss' : '⚡ 精英领主'}</span>
+        <span class="brief-chip boss">${sel.isMegaBoss ? L('👑 巨型弹幕Boss', '👑 Mega Boss') : L('⚡ 精英领主', '⚡ Elite Boss')}</span>
       `;
-      btnStart.textContent = stStars > 0 ? `重玩第 ${sel.id} 关` : `开始第 ${sel.id} 关`;
+      btnStart.textContent = stStars > 0
+        ? L(`重玩第 ${sel.id} 关`, `Replay Stage ${sel.id}`)
+        : L(`开始第 ${sel.id} 关`, `Start Stage ${sel.id}`);
     }
 
     function openMainMenu() {
+      if (gameMode === 'ENDLESS' && player && player.hp > 0 && gameState !== 'GAMEOVER') {
+        saveEndlessRunSnapshot();
+      }
       gameState = 'MENU';
       joystick.active = false;
       joystick.dx = 0;
@@ -1591,7 +1838,7 @@
       elStartOverlay.classList.add('active');
     }
 
-    // ---------- 9. 开局初始化（支持闯关模式 & 无尽模式） ----------
+    // ---------- 9. 开局初始化（支持闯关、无尽新开、无尽读取断点存档） ----------
     function resetEntities() {
       enemies = [];
       enemyBullets = [];
@@ -1678,31 +1925,115 @@
       finalizeGameStart();
     }
 
-    function startEndlessMode() {
+    function startEndlessMode(forceFresh = false) {
       sfx.init();
       gameMode = 'ENDLESS';
-      endlessWave = 1;
-      endlessScore = 0;
       mapW = 2000;
       mapH = 2000;
       activeTheme = ENDLESS_THEME;
 
+      if (forceFresh) {
+        clearEndlessRunSave();
+      }
+
+      const savedRun = !forceFresh ? getEndlessRunSave() : null;
+
       resetEntities();
-      // 无尽模式初始血量下调至 80%（80/80 HP），提升前期走位压力
-      initPlayer(80, 1.0);
 
-      elapsedTime = 0;
-      waveRemaining = 28;
-      bossSpawned = false;
-      activeBoss = null;
-      kills = 0;
-      spawnTimer = 0.45;
-      pickupTimer = 13;
-      screenShake = 0;
-      bannerTimer = 0;
+      if (savedRun) {
+        endlessWave = savedRun.endlessWave || 1;
+        endlessScore = savedRun.endlessScore || 0;
+        endlessClearNotified = false;
+        elapsedTime = savedRun.elapsedTime || 0;
+        waveRemaining = clamp(savedRun.waveRemaining || 28, 4, 28);
+        kills = savedRun.kills || 0;
+        pickupTimer = savedRun.pickupTimer || 13;
 
-      finalizeGameStart();
-      showBanner('🌊 WAVE 1 来袭 · 无尽突围开始！', true, 2.6);
+        initPlayer(80, 1.0);
+        const sp = savedRun.player;
+        player.x = clamp(sp.x ?? mapW / 2, 40, mapW - 40);
+        player.y = clamp(sp.y ?? mapH / 2, 40, mapH - 40);
+        player.maxHp = sp.maxHp || 80;
+        player.hp = clamp(sp.hp || player.maxHp, 1, player.maxHp);
+        player.speedMult = sp.speedMult || 1;
+        player.dmgMult = sp.dmgMult || 1;
+        player.cdMult = sp.cdMult || 1;
+        player.xpMult = sp.xpMult || 1;
+        player.pickupRadius = sp.pickupRadius || 94;
+        player.facingAngle = sp.facingAngle || 0;
+        player.level = sp.level || 1;
+        player.xp = sp.xp || 0;
+        player.xpToNext = sp.xpToNext || 10;
+        player.levels = sp.levels && Object.keys(sp.levels).length > 0 ? { ...sp.levels } : { pulse: 1 };
+        player.hurtTimer = 1.2; // 读档恢复给予 1.2 秒安全保护罩
+
+        syncDrones();
+
+        if (Array.isArray(savedRun.gems)) {
+          gems = savedRun.gems.map(g => ({
+            x: clamp(g.x, 20, mapW - 20),
+            y: clamp(g.y, 20, mapH - 20),
+            value: g.value || 2,
+            color: g.color || '#00f0ff',
+            radius: g.radius || 4.5,
+            magnetized: false
+          }));
+        }
+        if (Array.isArray(savedRun.pickups)) {
+          pickups = savedRun.pickups.map(pk => ({
+            kind: pk.kind || 'medkit',
+            x: clamp(pk.x, 40, mapW - 40),
+            y: clamp(pk.y, 40, mapH - 40),
+            radius: pk.radius || 13,
+            pulse: 0
+          }));
+        }
+
+        bossSpawned = Boolean(savedRun.waveBossDefeated);
+        activeBoss = null;
+        spawnTimer = 0.8;
+        autoSaveTimer = 4.0;
+        screenShake = 0;
+        bannerTimer = 0;
+
+        finalizeGameStart();
+
+        // 若读档处于 Boss 波且本波 Boss 尚未被击杀，则重新召唤该波 Boss
+        if (endlessWave % 5 === 0 && !savedRun.waveBossDefeated) {
+          bossSpawned = true;
+          spawnEnemy('mega_boss');
+        } else {
+          showBanner(
+            L(`💾 已恢复存档 · WAVE ${endlessWave} 继续突围！`, `💾 Save Restored · Continuing WAVE ${endlessWave}!`),
+            true,
+            2.8
+          );
+        }
+      } else {
+        endlessWave = 1;
+        endlessScore = 0;
+        endlessClearNotified = false;
+        initPlayer(80, 1.0);
+
+        elapsedTime = 0;
+        waveRemaining = 28;
+        bossSpawned = false;
+        activeBoss = null;
+        kills = 0;
+        spawnTimer = 0.45;
+        pickupTimer = 13;
+        autoSaveTimer = 4.0;
+        screenShake = 0;
+        bannerTimer = 0;
+
+        finalizeGameStart();
+        saveEndlessRunSnapshot();
+        showBanner(
+          L('🌊 WAVE 1 来袭 · 无尽突围开始！', '🌊 WAVE 1 INCOMING · ENDLESS BREAKOUT!'),
+          true,
+          2.6
+        );
+      }
     }
 
     function finalizeGameStart() {
@@ -1740,7 +2071,6 @@
         drones = [];
         return;
       }
-      // Lv1:1, Lv2:2, Lv3:2, Lv4:3, Lv5:4, 超频继续增加上限至 7
       const desired = Math.min(7, 1 + Math.floor(lv * 0.65));
       while (drones.length < desired) {
         const idx = drones.length;
@@ -1796,17 +2126,16 @@
       elXpFill.style.width = `${xpPct}%`;
 
       if (gameMode === 'ENDLESS') {
-        elHudStage.textContent = `无尽 WAVE ${endlessWave}`;
+        elHudStage.textContent = L(`无尽 WAVE ${endlessWave}`, `ENDLESS W${endlessWave}`);
         elHudStage.classList.add('endless');
       } else {
-        elHudStage.textContent = `第${currentStage.id}关`;
+        elHudStage.textContent = L(`第${currentStage.id}关`, `STAGE ${currentStage.id}`);
         elHudStage.classList.remove('endless');
       }
 
       elHudLv.textContent = `LV.${player.level}`;
       elHudKills.textContent = kills;
 
-      // 精确血条更新
       const hpCur = Math.max(0, Math.ceil(player.hp));
       const hpMax = Math.ceil(player.maxHp);
       const hpPct = clamp(player.hp / player.maxHp, 0, 1) * 100;
@@ -1824,7 +2153,12 @@
       }
 
       if (gameMode === 'CAMPAIGN' && bossSpawned && activeBoss) {
-        elHudTimer.textContent = 'BOSS 战';
+        elHudTimer.textContent = L('BOSS 战', 'BOSS');
+        elHudTimer.classList.add('boss-mode');
+      } else if (gameMode === 'ENDLESS' && waveRemaining <= 0 && enemies.length > 0) {
+        elHudTimer.textContent = activeBoss
+          ? L(`BOSS · 余${enemies.length}`, `BOSS · ${enemies.length}`)
+          : L(`清剿 ${enemies.length}`, `CLEAR ${enemies.length}`);
         elHudTimer.classList.add('boss-mode');
       } else {
         elHudTimer.textContent = formatTime(waveRemaining);
@@ -1862,7 +2196,6 @@
       return {
         pool,
         hpScale: 1 + (wave - 1) * 0.28 + Math.max(0, wave - 8) * 0.18,
-        // 无尽模式敌人碰撞与弹幕伤害随波次明显递增
         dmgScale: 1 + (wave - 1) * 0.18 + Math.max(0, wave - 6) * 0.12,
         speedScale: Math.min(1.85, 1 + (wave - 1) * 0.032),
         spawnInterval: Math.max(0.26, 1.1 - (wave - 1) * 0.055),
@@ -1893,8 +2226,8 @@
         const isMega = type === 'mega_boss';
         const bossHp = Math.round((isMega ? 1200 : 520) * hpMul);
         const bossTitle = gameMode === 'ENDLESS'
-          ? `👑 第${endlessWave}波 · 深渊毁灭者`
-          : currentStage.bossTitle;
+          ? L(`👑 第${endlessWave}波 · 深渊毁灭者`, `👑 Wave ${endlessWave} · Abyss Destroyer`)
+          : getStageBossTitle(currentStage);
 
         const boss = {
           type,
@@ -1908,7 +2241,6 @@
           damage: Math.round((isMega ? 24 : 18) * dmgMul),
           dmgMul,
           xpValue: isMega ? 55 : 35,
-          // 全非蓝色系：巨型 Boss 霓虹品红，精英领主暗血紫
           color: isMega ? '#ff2e93' : '#c42bff',
           hitFlash: 0,
           bladeHitCd: 0,
@@ -1925,7 +2257,7 @@
         activeBoss = boss;
         elBossHpName.textContent = bossTitle;
         elBossHpWrap.classList.add('active');
-        showBanner(`⚠️ 警告：${bossTitle} 降临！`, false, 3.2);
+        showBanner(L(`⚠️ 警告：${bossTitle} 降临！`, `⚠️ WARNING: ${bossTitle} APPROACHES!`), false, 3.2);
         screenShake = 9;
         sfx.bossAlarm();
         return;
@@ -1951,7 +2283,6 @@
         enemies.push({
           type, x: pos.x, y: pos.y, radius: 14, hp, maxHp: hp,
           speed: 82 * spdMul, damage: Math.round(11 * dmgMul), dmgMul, xpValue: 5,
-          // 远程射手改为高辨识度剧毒酸绿（彻底去除青蓝色）
           color: '#9dff00', hitFlash: 0, bladeHitCd: 0, slowTimer: 0, rot: 0, knockbackResist: 0.2,
           shootTimer: randRange(1.8, 3.2)
         });
@@ -1960,7 +2291,6 @@
         enemies.push({
           type, x: pos.x, y: pos.y, radius: 22, hp, maxHp: hp,
           speed: 62 * spdMul, damage: Math.round(19 * dmgMul), dmgMul, xpValue: 9,
-          // 护盾重装兵改为暗血紫本体 + 琥珀金/橙红护盾
           color: '#c42bff', hitFlash: 0, bladeHitCd: 0, slowTimer: 0, rot: 0, knockbackResist: 0.72
         });
       } else {
@@ -2031,7 +2361,6 @@
             activeBoss = null;
             elBossHpWrap.classList.remove('active');
           }
-          // 无尽模式 Boss 掉落大堆金色经验宝石 + 急救包
           if (gameMode === 'ENDLESS') {
             for (let k = 0; k < 6; k++) {
               gems.push({
@@ -2041,7 +2370,8 @@
               });
             }
             pickups.push({ kind: 'medkit', x: enemy.x, y: enemy.y, radius: 13, pulse: 0 });
-            spawnFloatText(enemy.x, enemy.y - 24, 'BOSS 击破！+500', '#fde047', 17);
+            spawnFloatText(enemy.x, enemy.y - 24, L('BOSS 击破！+500', 'BOSS DOWN! +500'), '#fde047', 17);
+            saveEndlessRunSnapshot();
             return true;
           } else {
             triggerStageVictory();
@@ -2049,7 +2379,6 @@
           }
         }
 
-        // 掉落分阶经验宝石
         const isTank = enemy.type === 'tank';
         const isMid = enemy.type === 'shooter' || enemy.type === 'dasher';
         gems.push({
@@ -2086,7 +2415,6 @@
       return nearest;
     }
 
-    // 计算武器超频倍率（Lv 1~5 线性成长，Lv 6+ 每级 +18% 伤害并缩减冷却）
     function getWeaponOverclock(lv) {
       const baseLv = Math.min(5, lv);
       const ocLv = Math.max(0, lv - 5);
@@ -2284,7 +2612,6 @@
       return true;
     }
 
-    // 寒冰新星：穿透冰晶 + 减速 45% 持续 2.5s
     function fireCryoShards(lv) {
       const target = findNearestEnemy(560);
       if (!target) return false;
@@ -2313,7 +2640,6 @@
       return true;
     }
 
-    // 黑洞奇点：发射引力奇点球，吸怪 + 持续碾压伤害
     function fireGravityVortex(lv) {
       const target = findNearestEnemy(440);
       if (!target) return false;
@@ -2339,7 +2665,6 @@
       return true;
     }
 
-    // 轨道天基炮：锁定最密集敌群，红框预警后天降毁灭光柱
     function fireOrbitalStrike(lv) {
       if (enemies.length === 0) return false;
       const { baseLv, ocLv, dmgScale } = getWeaponOverclock(lv);
@@ -2381,7 +2706,7 @@
       return true;
     }
 
-    // ---------- 13. 升级三选一系统（支持 6 武器上限 + Lv.6+ 无限超频） ----------
+    // ---------- 13. 升级三选一系统 ----------
     function triggerLevelUp() {
       player.level++;
       player.xp -= player.xpToNext;
@@ -2414,10 +2739,18 @@
       }
 
       const shuffled = pool.sort(() => Math.random() - 0.5);
-      const choices = shuffled.slice(0, 3);
+      currentUpgradeChoices = shuffled.slice(0, 3);
+      renderUpgradeCards(currentUpgradeChoices);
+      elUpgradeOverlay.classList.add('active');
+    }
 
-      elUpgradeTitle.textContent = `⚡ LV.${player.level} 升级强化`;
-      elUpgradeSub.textContent = `已装备武器 ${activeWeaponCnt}/${MAX_ACTIVE_WEAPONS} · 突破 Lv.5 进入无限超频`;
+    function renderUpgradeCards(choices) {
+      const activeWeaponCnt = getActiveWeaponCount();
+      elUpgradeTitle.textContent = L(`⚡ LV.${player.level} 升级强化`, `⚡ LV.${player.level} LEVEL UP`);
+      elUpgradeSub.textContent = L(
+        `已装备武器 ${activeWeaponCnt}/${MAX_ACTIVE_WEAPONS} · 突破 Lv.5 进入无限超频`,
+        `Weapons ${activeWeaponCnt}/${MAX_ACTIVE_WEAPONS} · Past Lv.5 unlocks Infinite Overclock`
+      );
 
       elUpgradeCards.innerHTML = '';
       choices.forEach(item => {
@@ -2431,23 +2764,29 @@
 
         let lvBadge = '';
         let badgeClass = 'card-lv';
-        let descText = item.desc;
+        const itemName = currentLang === 'en' ? item.nameEn : item.name;
+        let descText = currentLang === 'en' ? item.descEn : item.desc;
 
         if (isOverdrive) {
-          lvBadge = `超频 ∞`;
+          lvBadge = L('超频 ∞', 'OC ∞');
           badgeClass = 'card-lv oc-tag';
         } else if (isNew) {
           lvBadge = 'NEW';
           badgeClass = 'card-lv new-tag';
         } else if (isOverclock) {
-          lvBadge = `超频 Lv.${currLv + 1} ∞`;
+          lvBadge = L(`超频 Lv.${currLv + 1} ∞`, `OC Lv.${currLv + 1} ∞`);
           badgeClass = 'card-lv oc-tag';
-          descText = `武器超频强化：伤害 +18%，射速/冷却全面提升，弹道或范围进一步扩张！`;
+          descText = L(
+            '武器超频强化：伤害 +18%，射速/冷却全面提升，弹道或范围进一步扩张！',
+            'Weapon Overclock: +18% damage, faster fire rate & expanded projectiles/area!'
+          );
         } else {
           lvBadge = `Lv.${currLv} → Lv.${currLv + 1}`;
         }
 
-        const typeLabel = isOverdrive ? '无限超频' : (item.type === 'weapon' ? '武器' : '被动');
+        const typeLabel = isOverdrive
+          ? L('无限超频', 'Overclock')
+          : (item.type === 'weapon' ? L('武器', 'Weapon') : L('被动', 'Passive'));
 
         card.innerHTML = `
           <div class="card-icon" style="border-color:${item.color}66; box-shadow:0 0 14px ${item.color}33;">
@@ -2456,7 +2795,7 @@
           <div class="card-body">
             <div class="card-top">
               <div class="card-name-wrap">
-                <span class="card-name">${item.name}</span>
+                <span class="card-name">${itemName}</span>
                 <span class="card-type ${item.type}">${typeLabel}</span>
               </div>
               <span class="${badgeClass}">${lvBadge}</span>
@@ -2468,8 +2807,6 @@
         card.addEventListener('click', () => applyUpgrade(item.id));
         elUpgradeCards.appendChild(card);
       });
-
-      elUpgradeOverlay.classList.add('active');
     }
 
     function applyUpgrade(id) {
@@ -2493,11 +2830,11 @@
       } else if (id === 'od_fury') {
         player.dmgMult += 0.22;
         player.cdMult = Math.max(0.32, player.cdMult * 0.92);
-        spawnFloatText(player.x, player.y - 22, '狂暴超频！', '#fde047', 16);
+        spawnFloatText(player.x, player.y - 22, L('狂暴超频！', 'FURY OC!'), '#fde047', 16);
       } else if (id === 'od_quantum') {
         player.xpMult += 0.25;
         player.pickupRadius = Math.round(player.pickupRadius * 1.2);
-        spawnFloatText(player.x, player.y - 22, 'XP 加速！', '#38bdf8', 16);
+        spawnFloatText(player.x, player.y - 22, L('XP 加速！', 'XP BOOST!'), '#38bdf8', 16);
       } else if (id === 'od_armor') {
         player.maxHp += 35;
         player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.35));
@@ -2518,6 +2855,8 @@
       gameState = 'PLAYING';
       lastTimestamp = performance.now();
       updateHUD();
+
+      saveEndlessRunSnapshot();
     }
 
     // ---------- 14. 通关与失败结算 ----------
@@ -2541,12 +2880,14 @@
 
       elVicStars.textContent = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
       elVicSub.textContent = isFinalStage
-        ? `🏆 恭喜通关全部 ${TOTAL_STAGES} 关！快去无尽模式挑战极限波次吧！`
-        : `成功击破领主，已解锁第 ${currentStage.id + 1} 关`;
+        ? L(`🏆 恭喜通关全部 ${TOTAL_STAGES} 关！快去无尽模式挑战极限波次吧！`, `🏆 All ${TOTAL_STAGES} Stages Cleared! Try Endless Mode!`)
+        : L(`成功击破领主，已解锁第 ${currentStage.id + 1} 关`, `Boss defeated! Stage ${currentStage.id + 1} unlocked`);
       elVicTime.textContent = formatTime(elapsedTime);
       elVicKills.textContent = kills;
       elVicLv.textContent = `LV.${player.level}`;
-      btnNextStage.textContent = isFinalStage ? `重温第 ${TOTAL_STAGES} 关` : `进入第 ${currentStage.id + 1} 关`;
+      btnNextStage.textContent = isFinalStage
+        ? L(`重温第 ${TOTAL_STAGES} 关`, `Replay Stage ${TOTAL_STAGES}`)
+        : L(`进入第 ${currentStage.id + 1} 关`, `Next: Stage ${currentStage.id + 1}`);
 
       elVictoryOverlay.classList.add('active');
     }
@@ -2559,6 +2900,8 @@
       elBossHpWrap.classList.remove('active');
 
       if (gameMode === 'ENDLESS') {
+        clearEndlessRunSave();
+
         const finalScore = endlessScore + endlessWave * 200 + Math.floor(elapsedTime * 5);
         let newRec = false;
         if (endlessWave > saveData.endlessBestWave) {
@@ -2571,22 +2914,28 @@
         }
         persistSave();
 
-        elOverTitle.textContent = newRec ? '🏆 无尽新纪录！' : '无尽突围结束';
-        elOverSub.textContent = `最终止步于第 ${endlessWave} 波 · 最高分 ${saveData.endlessBestScore}`;
-        elOverStat1Label.textContent = '抵达波次';
+        elOverTitle.textContent = newRec ? L('🏆 无尽新纪录！', '🏆 NEW RECORD!') : L('无尽突围结束', 'ENDLESS RUN OVER');
+        elOverSub.textContent = L(
+          `最终止步于第 ${endlessWave} 波 · 最高分 ${saveData.endlessBestScore}`,
+          `Reached Wave ${endlessWave} · Best Score ${saveData.endlessBestScore}`
+        );
+        elOverStat1Label.textContent = L('抵达波次', 'Wave');
         elOverStat1Val.textContent = `WAVE ${endlessWave}`;
-        elOverStat2Label.textContent = '本局得分';
+        elOverStat2Label.textContent = L('本局得分', 'Score');
         elOverStat2Val.textContent = finalScore;
-        elOverStat3Label.textContent = '最终等级';
+        elOverStat3Label.textContent = L('最终等级', 'Level');
         elOverStat3Val.textContent = `LV.${player.level}`;
       } else {
-        elOverTitle.textContent = '信号中断';
-        elOverSub.textContent = `在第 ${currentStage.id} 关的霓虹浪潮中倒下了`;
-        elOverStat1Label.textContent = '坚持时间';
+        elOverTitle.textContent = L('信号中断', 'SIGNAL LOST');
+        elOverSub.textContent = L(
+          `在第 ${currentStage.id} 关的霓虹浪潮中倒下了`,
+          `Fallen in Stage ${currentStage.id}`
+        );
+        elOverStat1Label.textContent = L('坚持时间', 'Time');
         elOverStat1Val.textContent = formatTime(elapsedTime);
-        elOverStat2Label.textContent = '总击杀';
+        elOverStat2Label.textContent = L('总击杀', 'Kills');
         elOverStat2Val.textContent = kills;
-        elOverStat3Label.textContent = '达到等级';
+        elOverStat3Label.textContent = L('达到等级', 'Level');
         elOverStat3Val.textContent = `LV.${player.level}`;
       }
 
@@ -2606,7 +2955,23 @@
         if (bannerTimer <= 0) elEventBanner.classList.remove('show');
       }
 
-      // 1) 玩家移动（严格限制在有限竞技场内）
+      // 定时生成地图补给（急救包 / 全图磁铁）
+      pickupTimer -= dt;
+      if (pickupTimer <= 0) {
+        spawnSpecialPickup();
+        pickupTimer = randRange(15, 22);
+      }
+
+      // 无尽模式每 6 秒静默自动存档一次
+      if (gameMode === 'ENDLESS') {
+        autoSaveTimer -= dt;
+        if (autoSaveTimer <= 0) {
+          autoSaveTimer = 6.0;
+          saveEndlessRunSnapshot();
+        }
+      }
+
+      // 1) 玩家移动
       let mx = joystick.dx;
       let my = joystick.dy;
       if (!joystick.active) {
@@ -2649,41 +3014,61 @@
           spawnTimer = currentStage.spawnInterval * (bossSpawned ? 1.55 : 1);
         }
       } else {
-        // 无尽模式：每波 28 秒，过波仅 +4 最大HP & 回复 8% HP，每 5 波刷巨型 Boss
-        waveRemaining = Math.max(0, waveRemaining - dt);
-        if (waveRemaining <= 0) {
+        // 无尽模式：倒计时期间刷怪；倒计时归零后停止刷怪，必须彻底消灭当前波全部敌人（含Boss）才进入下一波
+        const wCfg = getEndlessWaveConfig(endlessWave);
+
+        if (waveRemaining > 0) {
+          waveRemaining = Math.max(0, waveRemaining - dt);
+          spawnTimer -= dt;
+          if (spawnTimer <= 0 && enemies.length < wCfg.maxEnemies) {
+            const batch = endlessWave <= 2 ? 1 : (endlessWave <= 6 ? 2 : 3);
+            for (let i = 0; i < batch; i++) spawnEnemy();
+            spawnTimer = wCfg.spawnInterval;
+          }
+        } else if (enemies.length > 0) {
+          // 进入清剿阶段：不再刷怪，等待玩家清空场上剩余敌人/Boss
+          if (!endlessClearNotified) {
+            endlessClearNotified = true;
+            showBanner(
+              activeBoss
+                ? L('⚔️ 请击败当前波 BOSS 与残敌以进入下一波！', '⚔️ DEFEAT THE BOSS & REMAINING FOES FOR NEXT WAVE!')
+                : L('⚔️ 本波刷怪结束 · 清剿剩余敌人进入下一波！', '⚔️ SPAWNING DONE · CLEAR REMAINING FOES!'),
+              true,
+              2.6
+            );
+          }
+        } else {
+          // 场上所有敌人与 Boss 均已消灭干净，正式推进至下一波
           endlessWave++;
           waveRemaining = 28;
+          endlessClearNotified = false;
+          bossSpawned = false;
           player.maxHp += 4;
           const heal = Math.max(1, Math.round(player.maxHp * 0.08));
           player.hp = Math.min(player.maxHp, player.hp + heal);
-          spawnFloatText(player.x, player.y - 24, `WAVE ${endlessWave}! +4上限`, '#4ade80', 16);
+          spawnFloatText(player.x, player.y - 24, L(`WAVE ${endlessWave}! 已存档`, `WAVE ${endlessWave}! SAVED`), '#4ade80', 16);
           sfx.waveClear();
 
           if (endlessWave % 5 === 0) {
+            bossSpawned = true;
             spawnEnemy('mega_boss');
           } else {
-            showBanner(`🌊 WAVE ${endlessWave} 来袭 · 敌伤 ×${getEndlessWaveConfig(endlessWave).dmgScale.toFixed(2)}`, true, 2.7);
+            showBanner(
+              L(
+                `🌊 WAVE ${endlessWave} 来袭 · 敌伤 ×${getEndlessWaveConfig(endlessWave).dmgScale.toFixed(2)}`,
+                `🌊 WAVE ${endlessWave} INCOMING · DMG ×${getEndlessWaveConfig(endlessWave).dmgScale.toFixed(2)}`
+              ),
+              true,
+              2.7
+            );
           }
-        }
 
-        const wCfg = getEndlessWaveConfig(endlessWave);
-        spawnTimer -= dt;
-        if (spawnTimer <= 0 && enemies.length < wCfg.maxEnemies) {
-          const batch = endlessWave <= 2 ? 1 : (endlessWave <= 6 ? 2 : 3);
-          for (let i = 0; i < batch; i++) spawnEnemy();
-          spawnTimer = wCfg.spawnInterval;
+          // 过波瞬间立即保存无尽断点存档
+          saveEndlessRunSnapshot();
         }
       }
 
-      // 定时生成地图补给（急救包 / 全图磁铁）
-      pickupTimer -= dt;
-      if (pickupTimer <= 0) {
-        spawnSpecialPickup();
-        pickupTimer = randRange(15, 21);
-      }
-
-      // 3) 12 种武器自动触发
+      // 3) 十二大武器冷却与自动释放
       const lv = player.levels;
       const cd = player.cdMult;
 
@@ -2692,8 +3077,36 @@
         if (player.timers.pulse <= 0) {
           const oc = getWeaponOverclock(lv.pulse);
           if (firePulseBlaster(lv.pulse)) {
-            player.timers.pulse = Math.max(0.11, (0.45 - oc.baseLv * 0.04) * oc.cdScale * cd);
-          } else player.timers.pulse = 0.1;
+            player.timers.pulse = Math.max(0.14, (0.58 - oc.baseLv * 0.065) * oc.cdScale * cd);
+          } else {
+            player.timers.pulse = 0.1;
+          }
+        }
+      }
+
+      if (lv.blades) {
+        const oc = getWeaponOverclock(lv.blades);
+        player.bladeAngle += (3.1 + oc.baseLv * 0.35 + oc.ocLv * 0.14) * dt;
+        const bCount = Math.min(9, 1 + oc.baseLv + Math.floor(oc.ocLv / 2));
+        const bRadius = 72 + oc.baseLv * 6 + Math.min(26, oc.ocLv * 4);
+        const bladeDmg = (16 + oc.baseLv * 6) * oc.dmgScale;
+
+        for (let b = 0; b < bCount; b++) {
+          const ang = player.bladeAngle + (Math.PI * 2 * b) / bCount;
+          const bx = player.x + Math.cos(ang) * bRadius;
+          const by = player.y + Math.sin(ang) * bRadius;
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            if (e.bladeHitCd > 0) continue;
+            const dx = e.x - bx, dy = e.y - by;
+            if (dx * dx + dy * dy <= (e.radius + 14) ** 2) {
+              e.bladeHitCd = 0.24;
+              const d = Math.max(1, Math.hypot(e.x - player.x, e.y - player.y));
+              if (damageEnemy(e, bladeDmg, ((e.x - player.x) / d) * 18, ((e.y - player.y) / d) * 18, '#6ee7b7')) {
+                enemies.splice(j, 1);
+              }
+            }
+          }
         }
       }
 
@@ -2702,8 +3115,10 @@
         if (player.timers.lightning <= 0) {
           const oc = getWeaponOverclock(lv.lightning);
           if (fireChainLightning(lv.lightning)) {
-            player.timers.lightning = Math.max(0.55, (2.15 - oc.baseLv * 0.2) * oc.cdScale * cd);
-          } else player.timers.lightning = 0.2;
+            player.timers.lightning = Math.max(0.45, (1.85 - oc.baseLv * 0.18) * oc.cdScale * cd);
+          } else {
+            player.timers.lightning = 0.2;
+          }
         }
       }
 
@@ -2712,8 +3127,10 @@
         if (player.timers.missile <= 0) {
           const oc = getWeaponOverclock(lv.missile);
           if (fireHomingMissiles(lv.missile)) {
-            player.timers.missile = Math.max(0.7, (2.65 - oc.baseLv * 0.22) * oc.cdScale * cd);
-          } else player.timers.missile = 0.25;
+            player.timers.missile = Math.max(0.55, (2.25 - oc.baseLv * 0.2) * oc.cdScale * cd);
+          } else {
+            player.timers.missile = 0.2;
+          }
         }
       }
 
@@ -2722,8 +3139,10 @@
         if (player.timers.molotov <= 0) {
           const oc = getWeaponOverclock(lv.molotov);
           if (fireMolotov(lv.molotov)) {
-            player.timers.molotov = Math.max(1.0, (3.5 - oc.baseLv * 0.28) * oc.cdScale * cd);
-          } else player.timers.molotov = 0.3;
+            player.timers.molotov = Math.max(0.9, (3.1 - oc.baseLv * 0.28) * oc.cdScale * cd);
+          } else {
+            player.timers.molotov = 0.25;
+          }
         }
       }
 
@@ -2732,8 +3151,10 @@
         if (player.timers.laser <= 0) {
           const oc = getWeaponOverclock(lv.laser);
           if (firePiercingLaser(lv.laser)) {
-            player.timers.laser = Math.max(0.85, (3.15 - oc.baseLv * 0.26) * oc.cdScale * cd);
-          } else player.timers.laser = 0.25;
+            player.timers.laser = Math.max(0.75, (2.8 - oc.baseLv * 0.26) * oc.cdScale * cd);
+          } else {
+            player.timers.laser = 0.2;
+          }
         }
       }
 
@@ -2742,7 +3163,7 @@
         if (player.timers.saw <= 0) {
           const oc = getWeaponOverclock(lv.saw);
           fireBoomerangSaw(lv.saw);
-          player.timers.saw = Math.max(0.68, (2.35 - oc.baseLv * 0.18) * oc.cdScale * cd);
+          player.timers.saw = Math.max(0.5, (1.9 - oc.baseLv * 0.16) * oc.cdScale * cd);
         }
       }
 
@@ -2751,7 +3172,7 @@
         if (player.timers.emp <= 0) {
           const oc = getWeaponOverclock(lv.emp);
           fireEMP(lv.emp);
-          player.timers.emp = Math.max(1.3, (4.7 - oc.baseLv * 0.44) * oc.cdScale * cd);
+          player.timers.emp = Math.max(1.1, (3.6 - oc.baseLv * 0.32) * oc.cdScale * cd);
         }
       }
 
@@ -2760,8 +3181,10 @@
         if (player.timers.cryo <= 0) {
           const oc = getWeaponOverclock(lv.cryo);
           if (fireCryoShards(lv.cryo)) {
-            player.timers.cryo = Math.max(0.55, (1.85 - oc.baseLv * 0.16) * oc.cdScale * cd);
-          } else player.timers.cryo = 0.2;
+            player.timers.cryo = Math.max(0.45, (1.75 - oc.baseLv * 0.16) * oc.cdScale * cd);
+          } else {
+            player.timers.cryo = 0.2;
+          }
         }
       }
 
@@ -2770,8 +3193,10 @@
         if (player.timers.vortex <= 0) {
           const oc = getWeaponOverclock(lv.vortex);
           if (fireGravityVortex(lv.vortex)) {
-            player.timers.vortex = Math.max(1.8, (5.2 - oc.baseLv * 0.42) * oc.cdScale * cd);
-          } else player.timers.vortex = 0.3;
+            player.timers.vortex = Math.max(1.4, (4.2 - oc.baseLv * 0.34) * oc.cdScale * cd);
+          } else {
+            player.timers.vortex = 0.25;
+          }
         }
       }
 
@@ -2780,39 +3205,13 @@
         if (player.timers.orbital <= 0) {
           const oc = getWeaponOverclock(lv.orbital);
           if (fireOrbitalStrike(lv.orbital)) {
-            player.timers.orbital = Math.max(1.4, (4.4 - oc.baseLv * 0.36) * oc.cdScale * cd);
-          } else player.timers.orbital = 0.3;
-        }
-      }
-
-      // 回旋光刃
-      if (lv.blades) {
-        const oc = getWeaponOverclock(lv.blades);
-        const bCount = Math.min(9, 1 + oc.baseLv + Math.floor(oc.ocLv / 2));
-        const bRadius = 72 + oc.baseLv * 6 + Math.min(26, oc.ocLv * 4);
-        const bSpeed = (2.8 + oc.baseLv * 0.45) / Math.max(0.5, cd * oc.cdScale);
-        const bDmg = (20 + oc.baseLv * 8) * oc.dmgScale;
-        player.bladeAngle += bSpeed * dt;
-
-        for (let b = 0; b < bCount; b++) {
-          const ang = player.bladeAngle + (Math.PI * 2 * b) / bCount;
-          const bx = player.x + Math.cos(ang) * bRadius;
-          const by = player.y + Math.sin(ang) * bRadius;
-          for (let i = enemies.length - 1; i >= 0; i--) {
-            const e = enemies[i];
-            if (e.bladeHitCd > 0) continue;
-            if ((e.x - bx) ** 2 + (e.y - by) ** 2 <= (e.radius + 14) ** 2) {
-              e.bladeHitCd = 0.25;
-              const dist = Math.max(1, Math.hypot(e.x - player.x, e.y - player.y));
-              if (damageEnemy(e, bDmg, ((e.x - player.x) / dist) * 18, ((e.y - player.y) / dist) * 18, '#6ee7b7')) {
-                enemies.splice(i, 1);
-              }
-            }
+            player.timers.orbital = Math.max(1.2, (3.8 - oc.baseLv * 0.32) * oc.cdScale * cd);
+          } else {
+            player.timers.orbital = 0.25;
           }
         }
       }
 
-      // 浮游无人机更新与自主射击
       if (lv.drone && drones.length > 0) {
         const oc = getWeaponOverclock(lv.drone);
         const droneDmg = (14 + oc.baseLv * 5) * oc.dmgScale;
@@ -2892,7 +3291,7 @@
         if (killB) bullets.splice(i, 1);
       }
 
-      // 6) 更新寒冰新星碎片（穿透 + 减速 45% 持续 2.5s）
+      // 6) 更新寒冰新星碎片
       for (let i = cryoShards.length - 1; i >= 0; i--) {
         const c = cryoShards[i];
         c.x += c.vx * dt;
@@ -2918,7 +3317,7 @@
         if (killC) cryoShards.splice(i, 1);
       }
 
-      // 7) 更新黑洞奇点（引力聚怪 + 持续碾压）
+      // 7) 更新黑洞奇点
       for (let i = vortices.length - 1; i >= 0; i--) {
         const v = vortices[i];
         v.spin += 6.5 * dt;
@@ -2961,7 +3360,7 @@
         }
       }
 
-      // 8) 更新轨道天基炮（红框锁定 -> 天基光束爆破）
+      // 8) 更新轨道天基炮
       for (let i = orbitalStrikes.length - 1; i >= 0; i--) {
         const o = orbitalStrikes[i];
         if (o.phase === 'lock') {
@@ -3097,7 +3496,7 @@
         }
       }
 
-      // 12) 更新敌人 AI（支持寒冰减速 45%）
+      // 12) 更新敌人 AI
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
         if (e.hitFlash > 0) e.hitFlash -= dt;
@@ -3229,7 +3628,7 @@
         }
       }
 
-      // 14) 补给品拾取（急救包回 30% HP / 全图磁铁）
+      // 14) 补给品拾取
       for (let i = pickups.length - 1; i >= 0; i--) {
         const pk = pickups[i];
         pk.pulse += dt * 4;
@@ -3240,7 +3639,7 @@
             spawnFloatText(player.x, player.y - 20, `+${heal} HP`, '#4ade80', 16);
           } else {
             gems.forEach(g => { g.magnetized = true; });
-            spawnFloatText(player.x, player.y - 20, '全图磁吸！', '#38bdf8', 16);
+            spawnFloatText(player.x, player.y - 20, L('全图磁吸！', 'MAGNET ALL!'), '#38bdf8', 16);
             shockwaves.push({ x: player.x, y: player.y, radius: 18, maxRadius: 240, life: 0.35, maxLife: 0.35, color: '#38bdf8' });
           }
           sfx.pickup();
@@ -3248,7 +3647,7 @@
         }
       }
 
-      // 15) 经验宝石拾取（应用关卡/波次动态经验加速倍率）
+      // 15) 经验宝石拾取
       const pickRSq = player.pickupRadius * player.pickupRadius;
       const xpRate = getCurrentXpMultiplier();
       for (let i = gems.length - 1; i >= 0; i--) {
@@ -3343,7 +3742,6 @@
 
       const wallColor = activeTheme.wallColor;
 
-      // 1) 有限竞技场地板与赛博网格
       ctx.fillStyle = '#090b18';
       ctx.fillRect(0, 0, mapW, mapH);
 
@@ -3365,7 +3763,6 @@
       }
       ctx.stroke();
 
-      // 能量墙边界
       const nearEdgeDist = Math.min(player.x, mapW - player.x, player.y, mapH - player.y);
       const edgeWarn = nearEdgeDist < 140;
       ctx.save();
@@ -3379,7 +3776,6 @@
       ctx.strokeRect(2, 2, mapW - 4, mapH - 4);
       ctx.restore();
 
-      // 2) 等离子火池
       for (let i = 0; i < firePools.length; i++) {
         const fp = firePools[i];
         const alpha = Math.min(1, fp.life / 0.8);
@@ -3397,7 +3793,6 @@
         ctx.stroke();
       }
 
-      // 3) 黑洞奇点
       for (let i = 0; i < vortices.length; i++) {
         const v = vortices[i];
         const alpha = v.arrived ? Math.min(1, v.life / 0.6) : 1;
@@ -3430,7 +3825,6 @@
         ctx.restore();
       }
 
-      // 4) 轨道天基炮锁定准星（底层）
       for (let i = 0; i < orbitalStrikes.length; i++) {
         const o = orbitalStrikes[i];
         if (o.phase === 'lock') {
@@ -3456,7 +3850,6 @@
         }
       }
 
-      // 5) 冲击波
       for (let i = 0; i < shockwaves.length; i++) {
         const s = shockwaves[i];
         const alpha = Math.max(0, s.life / s.maxLife);
@@ -3473,7 +3866,6 @@
         ctx.restore();
       }
 
-      // 6) 经验宝石
       for (let i = 0; i < gems.length; i++) {
         const g = gems[i];
         if (Math.abs(g.x - player.x) > viewW * 0.65 || Math.abs(g.y - player.y) > viewH * 0.65) continue;
@@ -3487,7 +3879,6 @@
         ctx.fill();
       }
 
-      // 7) 补给品
       for (let i = 0; i < pickups.length; i++) {
         const pk = pickups[i];
         const scale = 1 + Math.sin(pk.pulse) * 0.12;
@@ -3519,7 +3910,6 @@
         ctx.restore();
       }
 
-      // 8) 敌人绘制（全面去蓝：减速时保持敌方原色，改为银白霜环提示）
       const nowPulse = Math.sin(performance.now() * 0.009) * 3;
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
@@ -3550,7 +3940,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // 护盾重装兵：琥珀金/橙红色能量护盾
         if (e.type === 'tank') {
           ctx.beginPath();
           ctx.arc(e.x, e.y, drawR + 4.5, 0, Math.PI * 2);
@@ -3562,7 +3951,6 @@
           ctx.shadowBlur = 0;
         }
 
-        // 寒冰减速状态：使用银白虚线冰环标注，不将敌人染成蓝色
         if (isSlowed) {
           ctx.beginPath();
           ctx.setLineDash([4, 3]);
@@ -3575,7 +3963,6 @@
         ctx.restore();
       }
 
-      // 9) 飞行燃烧瓶
       for (let i = 0; i < molotovs.length; i++) {
         const mo = molotovs[i];
         const p = mo.t / mo.dur;
@@ -3587,7 +3974,6 @@
         ctx.fill();
       }
 
-      // 10) 追踪导弹
       for (let i = 0; i < missiles.length; i++) {
         const m = missiles[i];
         if (m.trail.length > 1) {
@@ -3612,7 +3998,6 @@
         ctx.restore();
       }
 
-      // 11) 回旋锯片
       for (let i = 0; i < boomerangs.length; i++) {
         const saw = boomerangs[i];
         ctx.save();
@@ -3631,7 +4016,6 @@
         ctx.restore();
       }
 
-      // 12) 浮游无人机 & 激光镖
       for (let i = 0; i < drones.length; i++) {
         const dr = drones[i];
         ctx.save();
@@ -3661,7 +4045,6 @@
         ctx.stroke();
       }
 
-      // 13) 寒冰新星碎片
       for (let i = 0; i < cryoShards.length; i++) {
         const c = cryoShards[i];
         ctx.save();
@@ -3678,7 +4061,6 @@
         ctx.restore();
       }
 
-      // 14) 回旋光刃
       if (player.levels.blades) {
         const oc = getWeaponOverclock(player.levels.blades);
         const bCount = Math.min(9, 1 + oc.baseLv + Math.floor(oc.ocLv / 2));
@@ -3709,7 +4091,6 @@
         ctx.restore();
       }
 
-      // 15) 脉冲子弹 & 敌人弹幕
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#00f0ff';
       ctx.lineWidth = 2.4;
@@ -3738,7 +4119,6 @@
         ctx.restore();
       }
 
-      // 16) 穿透激光炮 & 轨道天基光束
       for (let i = 0; i < lasers.length; i++) {
         const l = lasers[i];
         const alpha = Math.max(0, l.life / l.maxLife);
@@ -3777,7 +4157,6 @@
         }
       }
 
-      // 17) 连锁雷电
       for (let i = 0; i < lightningArcs.length; i++) {
         const arc = lightningArcs[i];
         const alpha = Math.max(0, arc.life / arc.maxLife);
@@ -3800,7 +4179,6 @@
         ctx.restore();
       }
 
-      // 18) 玩家核心与脚下血条
       ctx.save();
       const hurtBlink = player.hurtTimer > 0 && Math.floor(player.hurtTimer * 26) % 2 === 0;
       ctx.shadowColor = hurtBlink ? '#ff2a55' : '#00f0ff';
@@ -3837,7 +4215,6 @@
       ctx.fillStyle = hpRatio > 0.35 ? '#4ade80' : '#f43f5e';
       ctx.fillRect(hpX, hpY, hpW * hpRatio, hpH);
 
-      // 19) 粒子与飘字
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -3859,7 +4236,6 @@
 
       ctx.restore();
 
-      // 20) 贴墙红光预警
       if (edgeWarn && gameState === 'PLAYING') {
         const warnAlpha = Math.max(0, (1 - nearEdgeDist / 140) * 0.32);
         const grad = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.32, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.72);
@@ -3869,10 +4245,8 @@
         ctx.fillRect(0, 0, viewW, viewH);
       }
 
-      // 21) 右上角战术雷达小地图
       if (gameState !== 'MENU') renderMinimap();
 
-      // 22) 虚拟摇杆
       if (joystick.active && gameState === 'PLAYING') {
         ctx.save();
         ctx.beginPath();
@@ -3917,7 +4291,6 @@
       ctx.moveTo(mx + 2, my + size / 2); ctx.lineTo(mx + size - 2, my + size / 2);
       ctx.stroke();
 
-      // 特殊补给（绿十字=急救包，青点=全图磁铁）
       for (let i = 0; i < pickups.length; i++) {
         const pk = pickups[i];
         const px = mx + pk.x * scaleX;
@@ -3934,7 +4307,6 @@
         }
       }
 
-      // 敌人红点 & Boss 脉冲大点
       const bossPulse = 4 + Math.sin(performance.now() * 0.012) * 1.4;
       for (let i = 0; i < enemies.length; i++) {
         const e = enemies[i];
@@ -3954,7 +4326,6 @@
         }
       }
 
-      // 玩家亮白点 + 朝向线
       const px = mx + player.x * scaleX;
       const py = my + player.y * scaleY;
       ctx.strokeStyle = '#00f0ff';
@@ -4070,9 +4441,18 @@
         joystick.active = false;
         joystick.dx = 0;
         joystick.dy = 0;
-        elPauseStageDesc.textContent = gameMode === 'ENDLESS'
-          ? `当前正在挑战 无尽模式 · WAVE ${endlessWave}`
-          : `当前正在挑战 ${currentStage.name}`;
+        if (gameMode === 'ENDLESS') {
+          saveEndlessRunSnapshot();
+          elPauseStageDesc.textContent = L(
+            `当前正在挑战 无尽模式 · WAVE ${endlessWave}（进度已自动保存）`,
+            `Endless Mode · WAVE ${endlessWave} (Auto-saved)`
+          );
+        } else {
+          elPauseStageDesc.textContent = L(
+            `当前正在挑战 ${getStageName(currentStage)}`,
+            `Playing ${getStageName(currentStage)}`
+          );
+        }
         elPauseOverlay.classList.add('active');
       } else if (gameState === 'PAUSED') {
         elPauseOverlay.classList.remove('active');
@@ -4082,12 +4462,13 @@
     }
 
     function restartCurrentRun() {
-      if (gameMode === 'ENDLESS') startEndlessMode();
+      if (gameMode === 'ENDLESS') startEndlessMode(true);
       else startCampaignStage(currentStage.id);
     }
 
     btnStart.addEventListener('click', () => startCampaignStage(saveData.selectedStage));
-    btnEndless.addEventListener('click', startEndlessMode);
+    btnEndless.addEventListener('click', () => startEndlessMode(false));
+    btnEndlessFresh.addEventListener('click', () => startEndlessMode(true));
 
     btnPause.addEventListener('click', () => {
       if (gameState === 'PLAYING' || gameState === 'PAUSED') togglePause();
@@ -4110,8 +4491,21 @@
       updateMuteIcon();
     });
 
+    btnLangHud.addEventListener('click', toggleLanguage);
+    btnLangMenu.addEventListener('click', toggleLanguage);
+
+    // 切后台或进程被杀前自动触发保存
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && gameState === 'PLAYING') togglePause();
+      if (document.hidden) {
+        if (gameMode === 'ENDLESS') saveEndlessRunSnapshot();
+        if (gameState === 'PLAYING') togglePause();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (gameMode === 'ENDLESS') saveEndlessRunSnapshot();
+    });
+    window.addEventListener('beforeunload', () => {
+      if (gameMode === 'ENDLESS') saveEndlessRunSnapshot();
     });
 
     window.addEventListener('resize', resizeCanvas);
@@ -4121,7 +4515,7 @@
       resizeCanvas();
       loadSave();
       updateMuteIcon();
-      renderStageMenu();
+      applyLanguageUI();
       requestAnimationFrame(gameLoop);
     };
   </script>
