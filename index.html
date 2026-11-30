@@ -82,16 +82,16 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      padding: 7px 10px;
-      padding-right: 114px;
+      padding: 6px 112px 4px 10px;
       gap: 6px;
     }
 
     .hud-left-col {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       align-items: flex-start;
+      flex: 1;
       min-width: 0;
     }
 
@@ -99,22 +99,22 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       background: rgba(11, 15, 30, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11.5px;
+      padding: 2.5px 8px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
       white-space: nowrap;
     }
@@ -144,11 +144,15 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      padding: 0 112px 4px 10px;
+      width: 100%;
     }
 
     .hp-bar-box {
       position: relative;
-      width: min(164px, 42vw);
+      flex: 1;
+      min-width: 88px;
+      max-width: 158px;
       height: 17px;
       background: rgba(10, 14, 28, 0.88);
       border: 1px solid rgba(74, 222, 128, 0.45);
@@ -190,14 +194,15 @@
     .hud-ctrl-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
       pointer-events: auto;
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(13, 18, 36, 0.86);
       color: #e2e8f0;
@@ -226,17 +231,18 @@
     .hud-center-col {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-end;
       gap: 4px;
-      margin: 0 auto;
+      margin: 0;
+      flex-shrink: 0;
     }
 
     .pill-timer {
       font-variant-numeric: tabular-nums;
-      font-size: 13.5px;
+      font-size: 12.5px;
       color: #ffffff;
       border-color: rgba(0, 240, 255, 0.38);
-      padding: 4px 11px;
+      padding: 3px 9px;
       background: rgba(10, 14, 30, 0.88);
     }
 
@@ -255,7 +261,7 @@
 
     #boss-hp-wrap {
       position: absolute;
-      top: 94px;
+      top: 108px;
       left: 50%;
       transform: translateX(-50%);
       width: min(320px, 74vw);
@@ -302,7 +308,7 @@
 
     #event-banner {
       position: absolute;
-      top: 144px;
+      top: 158px;
       left: 50%;
       transform: translateX(-50%) scale(0.92);
       background: linear-gradient(90deg, rgba(255, 0, 110, 0.12), rgba(255, 0, 110, 0.88), rgba(255, 0, 110, 0.12));
@@ -464,9 +470,10 @@
     }
 
     .game-title {
-      font-size: 28px;
+      font-size: clamp(20px, 5.8vw, 28px);
       font-weight: 900;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
+      padding: 0 68px;
       background: linear-gradient(90deg, #00f0ff, #60a5fa, #e879f9);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -973,40 +980,40 @@
             <div class="pill pill-lv" id="hud-lv">LV.1</div>
             <div class="pill pill-kills">☠️ <span id="hud-kills">0</span></div>
           </div>
-
-          <div class="hud-hp-row">
-            <div class="hp-bar-box" id="hud-hp-box">
-              <div id="hud-hp-fill"></div>
-              <div id="hud-hp-text">55 / 55</div>
-            </div>
-
-            <div class="hud-ctrl-row">
-              <button class="icon-btn" id="btn-pause" aria-label="暂停">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-                </svg>
-              </button>
-              <button class="icon-btn" id="btn-mute" aria-label="静音">
-                <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                </svg>
-                <svg id="icon-sound-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <line x1="23" y1="9" x2="17" y2="15"></line>
-                  <line x1="17" y1="9" x2="23" y2="15"></line>
-                </svg>
-              </button>
-              <button class="icon-btn lang-hud-btn" id="btn-lang-hud" aria-label="切换语言" title="Switch Language">EN</button>
-            </div>
-          </div>
         </div>
 
         <div class="hud-center-col">
           <div class="pill pill-timer" id="hud-timer">00:35</div>
           <div class="pill pill-xp-rate" id="hud-xp-rate">XP ×1.0</div>
+        </div>
+      </div>
+
+      <div class="hud-hp-row">
+        <div class="hp-bar-box" id="hud-hp-box">
+          <div id="hud-hp-fill"></div>
+          <div id="hud-hp-text">55 / 55</div>
+        </div>
+
+        <div class="hud-ctrl-row">
+          <button class="icon-btn" id="btn-pause" aria-label="暂停">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-mute" aria-label="静音">
+            <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button class="icon-btn lang-hud-btn" id="btn-lang-hud" aria-label="切换语言" title="Switch Language">EN</button>
         </div>
       </div>
     </div>
@@ -2163,6 +2170,15 @@
       } else {
         elHudTimer.textContent = formatTime(waveRemaining);
         elHudTimer.classList.toggle('boss-mode', Boolean(activeBoss));
+      }
+
+      const hudEl = document.getElementById('hud');
+      if (hudEl) {
+        const hudBottom = hudEl.offsetHeight;
+        const minimapBottom = (viewW < 420 ? 94 : 110) + 16;
+        const safeTop = Math.max(hudBottom + 6, minimapBottom + 6);
+        elBossHpWrap.style.top = `${hudBottom + 6}px`;
+        elEventBanner.style.top = `${safeTop + 48}px`;
       }
     }
 
