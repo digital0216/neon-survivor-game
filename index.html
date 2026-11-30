@@ -961,6 +961,318 @@
       font-weight: 900;
       font-variant-numeric: tabular-nums;
     }
+
+    /* =========================================
+       右下角主动技能栏（点按自动瞄准 / 长按拖动换位）
+       ========================================= */
+    #skill-dock {
+      position: absolute;
+      right: calc(14px + env(safe-area-inset-right, 0px));
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(2, 62px);
+      gap: 10px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #skill-dock.hidden-dock {
+      display: none;
+    }
+
+    .skill-btn {
+      pointer-events: auto;
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid var(--sk-color, #00f0ff);
+      background: radial-gradient(circle at 35% 30%, rgba(28, 38, 72, 0.94), rgba(8, 12, 26, 0.96));
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25), inset 0 0 10px rgba(255, 255, 255, 0.08);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      overflow: visible;
+    }
+
+    .skill-btn.ready {
+      box-shadow: 0 0 18px var(--sk-glow, rgba(0, 240, 255, 0.55)), inset 0 0 12px rgba(255, 255, 255, 0.14);
+    }
+
+    .skill-btn.aiming {
+      transform: scale(1.12);
+      border-width: 2.5px;
+      box-shadow: 0 0 26px var(--sk-glow, rgba(0, 240, 255, 0.85));
+    }
+
+    .skill-btn.on-cd {
+      border-color: rgba(148, 163, 184, 0.35);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .skill-btn.locked {
+      opacity: 0.48;
+      border-color: rgba(148, 163, 184, 0.28);
+      box-shadow: none;
+      filter: grayscale(0.75);
+    }
+
+    .skill-icon {
+      font-size: 23px;
+      line-height: 1;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .skill-name {
+      font-size: 9px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-top: 2px;
+      z-index: 1;
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+    }
+
+    .skill-cd-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(rgba(5, 8, 20, 0.82) calc(var(--cd-pct, 0) * 1%), transparent 0);
+      pointer-events: none;
+      z-index: 2;
+      display: none;
+    }
+
+    .skill-btn.on-cd .skill-cd-sweep {
+      display: block;
+    }
+
+    .skill-cd-text {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      font-variant-numeric: tabular-nums;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .skill-btn.on-cd .skill-cd-text {
+      display: flex;
+    }
+
+    .skill-lock-tag {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #cbd5e1;
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 0 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .skill-btn:not(.locked) .skill-lock-tag {
+      border-color: var(--sk-color, #00f0ff);
+      color: #ffffff;
+    }
+
+    /* =========================================
+       手机横屏手游适配 (Landscape <= 540px height)
+       ========================================= */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .hud-top-bar {
+        padding: 5px 128px 3px 10px;
+        align-items: center;
+      }
+
+      .hud-hp-row {
+        padding: 0 128px 3px 10px;
+      }
+
+      .hp-bar-box {
+        max-width: 190px;
+        height: 15px;
+      }
+
+      #loadout-dock {
+        left: 10px;
+        top: 100px;
+        bottom: auto;
+      }
+
+      .dock-row {
+        max-width: 220px;
+      }
+
+      .w-slot {
+        width: 28px;
+        height: 28px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+
+      .w-slot.passive-slot {
+        width: 24px;
+        height: 24px;
+        font-size: 11px;
+      }
+
+      #skill-dock {
+        grid-template-columns: repeat(4, 54px);
+        gap: 9px;
+        right: calc(14px + env(safe-area-inset-right, 0px));
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .skill-btn {
+        width: 54px;
+        height: 54px;
+      }
+
+      .skill-icon {
+        font-size: 20px;
+      }
+
+      .skill-name {
+        font-size: 8px;
+      }
+
+      /* 横屏主菜单双栏布局 */
+      #start-overlay .panel {
+        max-width: 720px;
+        padding: 12px 16px;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        grid-template-rows: auto auto 1fr auto;
+        column-gap: 12px;
+        row-gap: 6px;
+        text-align: left;
+      }
+
+      #start-overlay .game-title {
+        grid-column: 1 / 3;
+        text-align: center;
+        font-size: 22px;
+        margin-bottom: 0;
+      }
+
+      #start-overlay .game-subtitle {
+        grid-column: 1 / 3;
+        text-align: center;
+        font-size: 10px;
+        margin-bottom: 2px;
+      }
+
+      #start-overlay .endless-banner-box {
+        grid-column: 1;
+        grid-row: 3;
+        margin-bottom: 0;
+        align-self: start;
+      }
+
+      #start-overlay .stage-info-bar {
+        grid-column: 1;
+        grid-row: 3;
+        margin-top: 66px;
+        margin-bottom: 0;
+        align-self: start;
+      }
+
+      #start-overlay .control-hint-mini {
+        grid-column: 1;
+        grid-row: 4;
+        margin-bottom: 0;
+        font-size: 10px;
+        align-self: center;
+      }
+
+      #start-overlay .stage-grid-wrap {
+        grid-column: 2;
+        grid-row: 3;
+        max-height: 185px;
+        margin-bottom: 0;
+      }
+
+      #start-overlay #btn-start {
+        grid-column: 2;
+        grid-row: 4;
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+
+      /* 横屏升级三选一：3列横向并排 */
+      #upgrade-overlay .panel {
+        max-width: 760px;
+        padding: 12px 14px;
+      }
+
+      .upgrade-header {
+        margin-bottom: 8px;
+      }
+
+      .upgrade-title {
+        font-size: 17px;
+      }
+
+      #upgrade-overlay .cards-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+      }
+
+      #upgrade-overlay .upgrade-card {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 10px 9px;
+        gap: 7px;
+      }
+
+      #upgrade-overlay .card-top {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      #upgrade-overlay .card-desc {
+        font-size: 10.5px;
+        line-height: 1.32;
+      }
+
+      #pause-overlay .panel,
+      #victory-overlay .panel,
+      #gameover-overlay .panel {
+        max-width: 460px;
+        padding: 14px 16px;
+      }
+
+      .stats-grid {
+        margin: 8px 0 10px;
+      }
+
+      .neon-btn {
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1037,6 +1349,9 @@
       <div class="dock-row" id="weapon-dock"></div>
       <div class="dock-row" id="passive-dock"></div>
     </div>
+
+    <!-- 右下角手动释放技能栏（点按自动瞄准 / 长按拖动更换位置） -->
+    <div id="skill-dock" class="hidden-dock"></div>
 
     <!-- 主菜单：闯关模式 (25关) + 无尽模式（含断点续传） -->
     <div class="overlay active" id="start-overlay">
@@ -1647,6 +1962,362 @@
       ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false
     };
 
+    // ---------- 主动技能系统（右边手动释放：点按自动瞄准 / 长按拖动换位） ----------
+    const elSkillDock = document.getElementById('skill-dock');
+    const ACTIVE_SKILLS = [
+      {
+        id: 'blink',
+        icon: '⚡',
+        name: '闪现',
+        nameEn: 'Blink',
+        unlockLv: 1,
+        baseCd: 6.0,
+        minCd: 3.0,
+        range: 240,
+        aoeRadius: 85,
+        color: '#00f0ff',
+        glow: 'rgba(0, 240, 255, 0.58)',
+        keyHint: '1'
+      },
+      {
+        id: 'nova',
+        icon: '☄️',
+        name: '离子爆弹',
+        nameEn: 'Ion Bomb',
+        unlockLv: 2,
+        baseCd: 8.5,
+        minCd: 4.2,
+        range: 340,
+        aoeRadius: 135,
+        color: '#fb923c',
+        glow: 'rgba(251, 146, 60, 0.6)',
+        keyHint: '2'
+      },
+      {
+        id: 'singularity',
+        icon: '🕳️',
+        name: '奇点场',
+        nameEn: 'Vortex',
+        unlockLv: 4,
+        baseCd: 12.0,
+        minCd: 6.0,
+        range: 320,
+        aoeRadius: 155,
+        color: '#c084fc',
+        glow: 'rgba(192, 132, 252, 0.6)',
+        keyHint: '3'
+      },
+      {
+        id: 'barrage',
+        icon: '🛰️',
+        name: '天基洗礼',
+        nameEn: 'Orbital',
+        unlockLv: 6,
+        baseCd: 15.5,
+        minCd: 8.0,
+        range: 380,
+        aoeRadius: 185,
+        color: '#fb7185',
+        glow: 'rgba(251, 113, 133, 0.65)',
+        keyHint: '4'
+      }
+    ];
+
+    const skillCooldowns = { blink: 0, nova: 0, singularity: 0, barrage: 0 };
+    const skillDomMap = {};
+
+    const skillAim = {
+      active: false,
+      skill: null,
+      pointerId: null,
+      btnCenterX: 0,
+      btnCenterY: 0,
+      currX: 0,
+      currY: 0,
+      dragged: false,
+      worldX: 0,
+      worldY: 0
+    };
+
+    function getSkillMaxCd(sk) {
+      const lvBonus = player ? Math.max(0.55, 1 - (player.level - 1) * 0.025) : 1;
+      const cdMul = player ? player.cdMult : 1;
+      return Math.max(sk.minCd, sk.baseCd * lvBonus * cdMul);
+    }
+
+    function getAutoSkillTarget(sk) {
+      if (!player) return { x: 0, y: 0 };
+      if (sk.id === 'blink') {
+        let dirX = Math.cos(player.facingAngle);
+        let dirY = Math.sin(player.facingAngle);
+        if (joystick.active && (joystick.dx !== 0 || joystick.dy !== 0)) {
+          dirX = joystick.dx;
+          dirY = joystick.dy;
+        } else {
+          const nearest = findNearestEnemy(300);
+          if (nearest) {
+            const ang = Math.atan2(nearest.y - player.y, nearest.x - player.x) + (Math.random() < 0.5 ? 0.65 : -0.65);
+            dirX = Math.cos(ang);
+            dirY = Math.sin(ang);
+          }
+        }
+        return {
+          x: clamp(player.x + dirX * sk.range * 0.85, player.radius + 10, mapW - player.radius - 10),
+          y: clamp(player.y + dirY * sk.range * 0.85, player.radius + 10, mapH - player.radius - 10)
+        };
+      }
+
+      if (activeBoss && Math.hypot(activeBoss.x - player.x, activeBoss.y - player.y) <= sk.range + 120) {
+        return { x: activeBoss.x, y: activeBoss.y };
+      }
+      const nearest = findNearestEnemy(sk.range + 100);
+      if (nearest) return { x: nearest.x, y: nearest.y };
+      return {
+        x: clamp(player.x + Math.cos(player.facingAngle) * sk.range * 0.65, 40, mapW - 40),
+        y: clamp(player.y + Math.sin(player.facingAngle) * sk.range * 0.65, 40, mapH - 40)
+      };
+    }
+
+    function castActiveSkill(sk, targetX, targetY) {
+      if (!player || gameState !== 'PLAYING') return;
+      if (player.level < sk.unlockLv || skillCooldowns[sk.id] > 0) return;
+
+      const tx = clamp(targetX, 30, mapW - 30);
+      const ty = clamp(targetY, 30, mapH - 30);
+      const lvScale = 1 + (player.level - 1) * 0.16;
+      skillCooldowns[sk.id] = getSkillMaxCd(sk);
+
+      if (sk.id === 'blink') {
+        const dx = tx - player.x, dy = ty - player.y;
+        const dist = Math.hypot(dx, dy);
+        const step = Math.min(sk.range, dist);
+        const ang = dist > 1 ? Math.atan2(dy, dx) : player.facingAngle;
+        const nx = clamp(player.x + Math.cos(ang) * step, player.radius + 8, mapW - player.radius - 8);
+        const ny = clamp(player.y + Math.sin(ang) * step, player.radius + 8, mapH - player.radius - 8);
+
+        shockwaves.push({ x: player.x, y: player.y, radius: 14, maxRadius: sk.aoeRadius, life: 0.28, maxLife: 0.28, color: '#00f0ff' });
+        spawnParticles(player.x, player.y, '#00f0ff', 14, 210);
+        player.x = nx;
+        player.y = ny;
+        player.facingAngle = ang;
+        player.hurtTimer = Math.max(player.hurtTimer, 0.65);
+
+        shockwaves.push({ x: nx, y: ny, radius: 16, maxRadius: sk.aoeRadius * 1.15, life: 0.34, maxLife: 0.34, color: '#38bdf8' });
+        spawnParticles(nx, ny, '#7dd3fc', 18, 240);
+        screenShake = Math.max(screenShake, 5);
+        sfx.lightning();
+
+        const dmg = 55 * lvScale;
+        const rSq = (sk.aoeRadius * 1.15) ** 2;
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          const ex = e.x - nx, ey = e.y - ny, dSq = ex * ex + ey * ey;
+          if (dSq <= rSq) {
+            const d = Math.max(1, Math.sqrt(dSq));
+            if (damageEnemy(e, dmg, (ex / d) * 34, (ey / d) * 34, '#67e8f9')) enemies.splice(i, 1);
+          }
+        }
+        spawnFloatText(nx, ny - 22, L('⚡ 闪现突袭', '⚡ BLINK'), '#00f0ff', 15);
+      } else if (sk.id === 'nova') {
+        shockwaves.push({ x: tx, y: ty, radius: 18, maxRadius: sk.aoeRadius, life: 0.42, maxLife: 0.42, color: '#fb923c' });
+        shockwaves.push({ x: tx, y: ty, radius: 10, maxRadius: sk.aoeRadius * 0.65, life: 0.3, maxLife: 0.3, color: '#fde047' });
+        spawnParticles(tx, ty, '#fb923c', 26, 280);
+        screenShake = Math.max(screenShake, 8);
+        sfx.missileBoom();
+
+        const dmg = 110 * lvScale;
+        const rSq = sk.aoeRadius ** 2;
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          const ex = e.x - tx, ey = e.y - ty, dSq = ex * ex + ey * ey;
+          if (dSq <= rSq) {
+            const d = Math.max(1, Math.sqrt(dSq));
+            if (damageEnemy(e, dmg, (ex / d) * 42, (ey / d) * 42, '#fdba74')) enemies.splice(i, 1);
+          }
+        }
+        spawnFloatText(tx, ty - 24, L('☄️ 离子爆弹', '☄️ ION BOMB'), '#fde047', 16);
+      } else if (sk.id === 'singularity') {
+        vortices.push({
+          x: tx, y: ty, tx, ty, arrived: true,
+          pullRadius: sk.aoeRadius,
+          coreRadius: 24,
+          dps: 52 * lvScale,
+          life: 4.2,
+          maxLife: 4.2,
+          tickTimer: 0,
+          spin: 0
+        });
+        shockwaves.push({ x: tx, y: ty, radius: 16, maxRadius: sk.aoeRadius * 0.9, life: 0.34, maxLife: 0.34, color: '#c084fc' });
+        sfx.vortex();
+        spawnFloatText(tx, ty - 24, L('🕳️ 引力奇点', '🕳️ SINGULARITY'), '#e879f9', 16);
+      } else if (sk.id === 'barrage') {
+        player.hurtTimer = Math.max(player.hurtTimer, 1.0);
+        const dmg = 95 * lvScale;
+        const offsets = [
+          { dx: 0, dy: 0 },
+          { dx: -72, dy: -54 },
+          { dx: 72, dy: -54 },
+          { dx: -72, dy: 54 },
+          { dx: 72, dy: 54 }
+        ];
+        offsets.forEach((of, idx) => {
+          orbitalStrikes.push({
+            x: clamp(tx + of.dx, 40, mapW - 40),
+            y: clamp(ty + of.dy, 40, mapH - 40),
+            radius: 90,
+            damage: dmg,
+            phase: 'lock',
+            timer: 0.35 + idx * 0.1,
+            maxLock: 0.35 + idx * 0.1,
+            beamLife: 0.36,
+            maxBeam: 0.36
+          });
+        });
+        sfx.orbitalLock();
+        spawnFloatText(tx, ty - 28, L('🛰️ 天基洗礼', '🛰️ ORBITAL RAIN'), '#fda4af', 17);
+      }
+
+      updateSkillDockUI();
+    }
+
+    function initSkillDock() {
+      elSkillDock.innerHTML = '';
+      ACTIVE_SKILLS.forEach(sk => {
+        const btn = document.createElement('button');
+        btn.className = 'skill-btn';
+        btn.type = 'button';
+        btn.style.setProperty('--sk-color', sk.color);
+        btn.style.setProperty('--sk-glow', sk.glow);
+        btn.innerHTML = `
+          <span class="skill-icon">${sk.icon}</span>
+          <span class="skill-name">${currentLang === 'en' ? sk.nameEn : sk.name}</span>
+          <div class="skill-cd-sweep"></div>
+          <div class="skill-cd-text"></div>
+          <span class="skill-lock-tag">Lv.${sk.unlockLv}</span>
+        `;
+
+        const beginAim = (pointerId, cx, cy) => {
+          if (gameState !== 'PLAYING' || !player) return;
+          if (player.level < sk.unlockLv || skillCooldowns[sk.id] > 0) return;
+          sfx.init();
+          const rect = btn.getBoundingClientRect();
+          skillAim.active = true;
+          skillAim.skill = sk;
+          skillAim.pointerId = pointerId;
+          skillAim.btnCenterX = rect.left + rect.width / 2;
+          skillAim.btnCenterY = rect.top + rect.height / 2;
+          skillAim.currX = cx;
+          skillAim.currY = cy;
+          skillAim.dragged = false;
+          const autoT = getAutoSkillTarget(sk);
+          skillAim.worldX = autoT.x;
+          skillAim.worldY = autoT.y;
+          btn.classList.add('aiming');
+        };
+
+        btn.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.changedTouches.length > 0 && !skillAim.active) {
+            const t = e.changedTouches[0];
+            beginAim(t.identifier, t.clientX, t.clientY);
+          }
+        }, { passive: false });
+
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!skillAim.active) beginAim('mouse-skill', e.clientX, e.clientY);
+        });
+
+        elSkillDock.appendChild(btn);
+        skillDomMap[sk.id] = {
+          btn,
+          nameEl: btn.querySelector('.skill-name'),
+          sweepEl: btn.querySelector('.skill-cd-sweep'),
+          cdTextEl: btn.querySelector('.skill-cd-text'),
+          tagEl: btn.querySelector('.skill-lock-tag')
+        };
+      });
+      updateSkillDockUI();
+    }
+
+    function updateSkillDockUI() {
+      if (!player) return;
+      ACTIVE_SKILLS.forEach(sk => {
+        const ui = skillDomMap[sk.id];
+        if (!ui) return;
+        ui.nameEl.textContent = currentLang === 'en' ? sk.nameEn : sk.name;
+        const unlocked = player.level >= sk.unlockLv;
+        const cdRem = skillCooldowns[sk.id] || 0;
+        const maxCd = getSkillMaxCd(sk);
+
+        ui.btn.classList.toggle('locked', !unlocked);
+        ui.btn.classList.toggle('on-cd', unlocked && cdRem > 0);
+        ui.btn.classList.toggle('ready', unlocked && cdRem <= 0);
+
+        if (!unlocked) {
+          ui.tagEl.textContent = `Lv.${sk.unlockLv}`;
+          ui.cdTextEl.textContent = '';
+        } else if (cdRem > 0) {
+          const pct = clamp((cdRem / maxCd) * 100, 0, 100);
+          ui.sweepEl.style.setProperty('--cd-pct', pct.toFixed(1));
+          ui.cdTextEl.textContent = cdRem >= 10 ? Math.ceil(cdRem) : cdRem.toFixed(1);
+          ui.tagEl.textContent = `${maxCd.toFixed(1)}s`;
+        } else {
+          ui.sweepEl.style.setProperty('--cd-pct', '0');
+          ui.cdTextEl.textContent = '';
+          ui.tagEl.textContent = L('就绪', 'RDY');
+        }
+      });
+    }
+
+    function updateSkillAimMove(pointerId, cx, cy) {
+      if (!skillAim.active || skillAim.pointerId !== pointerId) return;
+      skillAim.currX = cx;
+      skillAim.currY = cy;
+      const dx = cx - skillAim.btnCenterX;
+      const dy = cy - skillAim.btnCenterY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 14) {
+        skillAim.dragged = true;
+        const maxDrag = 62;
+        const ratio = Math.min(1, dist / maxDrag);
+        const ang = Math.atan2(dy, dx);
+        const sk = skillAim.skill;
+        skillAim.worldX = clamp(player.x + Math.cos(ang) * sk.range * ratio, 36, mapW - 36);
+        skillAim.worldY = clamp(player.y + Math.sin(ang) * sk.range * ratio, 36, mapH - 36);
+      } else {
+        skillAim.dragged = false;
+        const autoT = getAutoSkillTarget(skillAim.skill);
+        skillAim.worldX = autoT.x;
+        skillAim.worldY = autoT.y;
+      }
+    }
+
+    function finishSkillAim(pointerId, cancel = false) {
+      if (!skillAim.active || skillAim.pointerId !== pointerId) return;
+      const sk = skillAim.skill;
+      const ui = skillDomMap[sk.id];
+      if (ui) ui.btn.classList.remove('aiming');
+
+      const tx = skillAim.worldX;
+      const ty = skillAim.worldY;
+      const dragged = skillAim.dragged;
+      skillAim.active = false;
+      skillAim.skill = null;
+      skillAim.pointerId = null;
+
+      if (!cancel && gameState === 'PLAYING' && player) {
+        if (dragged) {
+          castActiveSkill(sk, tx, ty);
+        } else {
+          const autoT = getAutoSkillTarget(sk);
+          castActiveSkill(sk, autoT.x, autoT.y);
+        }
+      }
+    }
+
     // ---------- 7. 工具函数 ----------
     function formatTime(sec) {
       const s = Math.max(0, Math.ceil(sec));
@@ -1729,6 +2400,7 @@
         renderStageMenu();
       } else {
         updateHUD();
+        updateSkillDockUI();
         if (gameState === 'LEVELUP' && currentUpgradeChoices.length > 0) {
           renderUpgradeCards(currentUpgradeChoices);
         } else if (gameState === 'PAUSED') {
@@ -1835,6 +2507,8 @@
       joystick.active = false;
       joystick.dx = 0;
       joystick.dy = 0;
+      if (skillAim.active) finishSkillAim(skillAim.pointerId, true);
+      elSkillDock.classList.add('hidden-dock');
       elBossHpWrap.classList.remove('active');
       elEventBanner.classList.remove('show');
       elPauseOverlay.classList.remove('active');
@@ -2058,6 +2732,9 @@
       elHudTimer.classList.remove('boss-mode');
 
       updateLoadoutDock();
+      Object.keys(skillCooldowns).forEach(k => { skillCooldowns[k] = 0; });
+      initSkillDock();
+      elSkillDock.classList.remove('hidden-dock');
       updateHUD();
       gameState = 'PLAYING';
       lastTimestamp = performance.now();
@@ -3084,9 +3761,18 @@
         }
       }
 
-      // 3) 十二大武器冷却与自动释放
+      // 3) 十二大武器冷却与自动释放（默认全自动攻击）
       const lv = player.levels;
       const cd = player.cdMult;
+
+      // 主动技能冷却倒计时与界面刷新
+      for (let i = 0; i < ACTIVE_SKILLS.length; i++) {
+        const sid = ACTIVE_SKILLS[i].id;
+        if (skillCooldowns[sid] > 0) {
+          skillCooldowns[sid] = Math.max(0, skillCooldowns[sid] - dt);
+        }
+      }
+      updateSkillDockUI();
 
       if (lv.pulse) {
         player.timers.pulse -= dt;
@@ -4250,6 +4936,48 @@
       }
       ctx.globalAlpha = 1;
 
+      // 主动技能长按拖动瞄准：世界坐标落点与范围预览
+      if (skillAim.active && skillAim.skill && gameState === 'PLAYING') {
+        const sk = skillAim.skill;
+        ctx.save();
+        // 最大射程虚线环
+        ctx.beginPath();
+        ctx.setLineDash([7, 6]);
+        ctx.arc(player.x, player.y, sk.range, 0, Math.PI * 2);
+        ctx.strokeStyle = `${sk.color}55`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // 玩家到目标点的连线
+        ctx.beginPath();
+        ctx.moveTo(player.x, player.y);
+        ctx.lineTo(skillAim.worldX, skillAim.worldY);
+        ctx.strokeStyle = `${sk.color}aa`;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 目标落点范围圈
+        ctx.beginPath();
+        ctx.arc(skillAim.worldX, skillAim.worldY, sk.aoeRadius, 0, Math.PI * 2);
+        ctx.fillStyle = `${sk.color}28`;
+        ctx.strokeStyle = sk.color;
+        ctx.lineWidth = 2.6;
+        ctx.fill();
+        ctx.stroke();
+
+        // 落点中心准星
+        ctx.beginPath();
+        ctx.moveTo(skillAim.worldX - 12, skillAim.worldY);
+        ctx.lineTo(skillAim.worldX + 12, skillAim.worldY);
+        ctx.moveTo(skillAim.worldX, skillAim.worldY - 12);
+        ctx.lineTo(skillAim.worldX, skillAim.worldY + 12);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.restore();
 
       if (edgeWarn && gameState === 'PLAYING') {
@@ -4277,6 +5005,34 @@
         ctx.arc(joystick.currX, joystick.currY, 23, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(0, 240, 255, 0.48)';
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 右侧技能按键拖动轮盘视觉反馈
+      if (skillAim.active && skillAim.dragged && skillAim.skill && gameState === 'PLAYING') {
+        const sk = skillAim.skill;
+        const dx = skillAim.currX - skillAim.btnCenterX;
+        const dy = skillAim.currY - skillAim.btnCenterY;
+        const dist = Math.hypot(dx, dy);
+        const clamped = Math.min(54, dist);
+        const kx = skillAim.btnCenterX + (dist > 0 ? (dx / dist) * clamped : 0);
+        const ky = skillAim.btnCenterY + (dist > 0 ? (dy / dist) * clamped : 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(skillAim.btnCenterX, skillAim.btnCenterY, 54, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.strokeStyle = sk.color;
+        ctx.lineWidth = 1.8;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(kx, ky, 15, 0, Math.PI * 2);
+        ctx.fillStyle = sk.color;
+        ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;
         ctx.fill();
         ctx.stroke();
@@ -4412,36 +5168,61 @@
     canvas.addEventListener('touchstart', (e) => {
       e.preventDefault();
       sfx.init();
-      if (!joystick.active && e.changedTouches.length > 0) {
-        const t = e.changedTouches[0];
-        startJoystick(t.identifier, t.clientX, t.clientY);
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        // 左半屏优先触发移动摇杆，右手边留给技能轮盘操作
+        if (!joystick.active && t.clientX < viewW * 0.58) {
+          startJoystick(t.identifier, t.clientX, t.clientY);
+        }
       }
     }, { passive: false });
 
-    canvas.addEventListener('touchmove', (e) => {
-      e.preventDefault();
+    window.addEventListener('touchmove', (e) => {
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
         moveJoystick(t.identifier, t.clientX, t.clientY);
+        updateSkillAimMove(t.identifier, t.clientX, t.clientY);
       }
     }, { passive: false });
 
-    canvas.addEventListener('touchend', (e) => {
-      for (let i = 0; i < e.changedTouches.length; i++) endJoystick(e.changedTouches[i].identifier);
+    window.addEventListener('touchend', (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const id = e.changedTouches[i].identifier;
+        endJoystick(id);
+        finishSkillAim(id, false);
+      }
     });
-    canvas.addEventListener('touchcancel', (e) => {
-      for (let i = 0; i < e.changedTouches.length; i++) endJoystick(e.changedTouches[i].identifier);
+    window.addEventListener('touchcancel', (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const id = e.changedTouches[i].identifier;
+        endJoystick(id);
+        finishSkillAim(id, true);
+      }
     });
 
     canvas.addEventListener('mousedown', (e) => {
       sfx.init();
       startJoystick('mouse', e.clientX, e.clientY);
     });
-    window.addEventListener('mousemove', (e) => moveJoystick('mouse', e.clientX, e.clientY));
-    window.addEventListener('mouseup', () => endJoystick('mouse'));
+    window.addEventListener('mousemove', (e) => {
+      moveJoystick('mouse', e.clientX, e.clientY);
+      updateSkillAimMove('mouse-skill', e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      endJoystick('mouse');
+      finishSkillAim('mouse-skill', false);
+    });
 
     window.addEventListener('keydown', (e) => {
       if (e.key in keys) keys[e.key] = true;
+      if (gameState === 'PLAYING' && player) {
+        const keyIdx = ['1', '2', '3', '4'].indexOf(e.key);
+        if (keyIdx !== -1) {
+          const sk = ACTIVE_SKILLS[keyIdx];
+          const autoT = getAutoSkillTarget(sk);
+          castActiveSkill(sk, autoT.x, autoT.y);
+        }
+      }
       if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
         togglePause();
       }
