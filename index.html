@@ -1029,6 +1029,7 @@
       <div class="hud-right">
         <div class="hud-stat-pill" id="hud-kills">☠ 0</div>
         <div class="hud-stat-pill" id="hud-score">★ 0</div>
+        <button class="hud-icon-btn" id="hud-mute-btn" title="Sound">🔊</button>
         <button class="hud-icon-btn" id="hud-lang-btn" title="Language">EN</button>
         <button class="hud-icon-btn" id="hud-pause-btn" title="Pause">⏸</button>
       </div>
@@ -1235,11 +1236,17 @@
       const LANG_KEY = 'neon_survivor_lang_v4';
       const META_KEY = 'neon_survivor_meta_v4';
       const ENDLESS_RUN_KEY = 'neon_survivor_endless_save_v4';
+      const MUTE_KEY = 'neon_survivor_muted_v4';
 
       let currentLang = 'zh';
       try {
         const savedLang = localStorage.getItem(LANG_KEY);
         if (savedLang === 'en' || savedLang === 'zh') currentLang = savedLang;
+      } catch (e) {}
+
+      let isMuted = false;
+      try {
+        isMuted = localStorage.getItem(MUTE_KEY) === '1';
       } catch (e) {}
 
       function L(zh, en) {
@@ -1323,7 +1330,7 @@
         };
       }
 
-      // 轻量级 Web Audio 合成音效引擎（零外部资源依赖）
+      // 轻量级 Web Audio 合成音效引擎（零外部资源依赖，支持静音持久化）
       const sfx = (() => {
         let actx = null;
         function ensure() {
@@ -1335,6 +1342,7 @@
           return actx;
         }
         function tone(freq, endFreq, dur, type = 'sine', gainVal = 0.06) {
+          if (isMuted) return;
           try {
             const c = ensure();
             if (!c) return;
@@ -1627,6 +1635,7 @@
       const elTimer = document.getElementById('hud-timer');
       const elKills = document.getElementById('hud-kills');
       const elScore = document.getElementById('hud-score');
+      const elMuteBtn = document.getElementById('hud-mute-btn');
       const elBossWrap = document.getElementById('boss-hp-wrap');
       const elBossName = document.getElementById('boss-name');
       const elBossFill = document.getElementById('boss-hp-fill');
@@ -1665,9 +1674,34 @@
       let viewH = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
       let forceLandscape = false;
+      let camZoom = 1;
+      let worldViewW = viewW;
+      let worldViewH = viewH;
+
+      let gameState = 'MENU'; // MENU | PLAYING | LEVELUP | PAUSED | GAMEOVER
+      let gameMode = 'stage'; // stage | endless
+      let selectedStageIdx = Math.min(metaData.unlockedStage - 1, 24);
+      let currentStageIdx = 0;
+
       let mapW = 1600, mapH = 1600;
       let camX = 0, camY = 0;
+      let screenShake = 0;
+      let lastTimestamp = 0;
+      let bannerTimer = 0;
+
       let player = null;
+      let equippedSkills = []; // [{ id, cd }] 最多4个
+
+      function getTargetCameraPos() {
+        if (!player) return { x: 0, y: 0 };
+        const tx = mapW <= worldViewW
+          ? -(worldViewW - mapW) / 2
+          : clamp(player.x - worldViewW / 2, 0, mapW - worldViewW);
+        const ty = mapH <= worldViewH
+          ? -(worldViewH - mapH) / 2
+          : clamp(player.y - worldViewH / 2, 0, mapH - worldViewH);
+        return { x: tx, y: ty };
+      }
 
       // 将浏览器物理触控坐标转换为游戏逻辑坐标（兼容软件90°强制横屏）
       function toGameCoords(clientX, clientY) {
@@ -1706,14 +1740,28 @@
         gameWrap.classList.toggle('is-landscape', isLand);
         gameWrap.classList.toggle('compact-height', isLand && viewH <= 460);
 
+        // 手机端自动拉远镜头扩大视野（电脑大屏保持 1.0 原比例不变）
+        const isMobileView = Math.min(viewW, viewH) < 620 || (navigator.maxTouchPoints > 0 && Math.max(viewW, viewH) < 1024);
+        if (isMobileView) {
+          const targetZoom = isLand
+            ? Math.min(viewW / 1140, viewH / 630)
+            : Math.min(viewW / 630, viewH / 980);
+          camZoom = clamp(targetZoom, 0.60, 0.78);
+        } else {
+          camZoom = 1;
+        }
+        worldViewW = viewW / camZoom;
+        worldViewH = viewH / camZoom;
+
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(viewW * dpr);
         canvas.height = Math.floor(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         if (player) {
-          camX = clamp(player.x - viewW / 2, 0, Math.max(0, mapW - viewW));
-          camY = clamp(player.y - viewH / 2, 0, Math.max(0, mapH - viewH));
+          const camTarget = getTargetCameraPos();
+          camX = camTarget.x;
+          camY = camTarget.y;
         }
 
         const fsBtn = document.getElementById('menu-fs-btn');
@@ -1739,17 +1787,6 @@
         window.visualViewport.addEventListener('resize', resizeCanvas);
       }
       resizeCanvas();
-
-      let gameState = 'MENU'; // MENU | PLAYING | LEVELUP | PAUSED | GAMEOVER
-      let gameMode = 'stage'; // stage | endless
-      let selectedStageIdx = Math.min(metaData.unlockedStage - 1, 24);
-      let currentStageIdx = 0;
-
-      let screenShake = 0;
-      let lastTimestamp = 0;
-      let bannerTimer = 0;
-
-      let equippedSkills = []; // [{ id, cd }] 最多4个
 
       let bullets = [];
       let enemyBullets = [];
@@ -1799,12 +1836,25 @@
       };
 
       // =========================================
-      // 4. 语言刷新与菜单渲染
+      // 4. 语言刷新、静音按钮与菜单渲染
       // =========================================
       function showBanner(text, dur = 2.6) {
         elEventBanner.textContent = text;
         elEventBanner.classList.remove('hidden');
         bannerTimer = dur;
+      }
+
+      function updateMuteUI() {
+        if (elMuteBtn) {
+          elMuteBtn.textContent = isMuted ? '🔇' : '🔊';
+          elMuteBtn.title = isMuted ? L('开启音效', 'Unmute') : L('静音', 'Mute');
+        }
+      }
+
+      function toggleMute() {
+        isMuted = !isMuted;
+        try { localStorage.setItem(MUTE_KEY, isMuted ? '1' : '0'); } catch (e) {}
+        updateMuteUI();
       }
 
       function applyLanguage() {
@@ -1837,6 +1887,7 @@
         document.getElementById('btn-go-retry').textContent = L('🔄 再战一局', '🔄 Retry');
         document.getElementById('btn-go-menu').textContent = L('🏠 主菜单', '🏠 Menu');
 
+        updateMuteUI();
         renderMenu();
         if (player) {
           updateHUD();
@@ -1851,7 +1902,6 @@
       }
 
       async function requestLandscapeFullscreen() {
-        // 如果已经在软件强制横屏状态，再次点击则退出
         if (forceLandscape) {
           forceLandscape = false;
           try {
@@ -1872,7 +1922,6 @@
           }
         } catch (e) {}
 
-        // 延迟检测：如果系统/App仍锁定在竖屏，则自动启用软件90°强制横屏
         setTimeout(() => {
           const rawW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
           const rawH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
@@ -1923,9 +1972,25 @@
       }
 
       // =========================================
-      // 5. 玩家初始化与无尽断点存档
+      // 5. 玩家初始化、属性重算与无尽断点存档
       // =========================================
+      function recalcPlayerStats() {
+        if (!player) return;
+        const lv = player.levels;
+        const dmgTable = [1, 1.2, 1.4, 1.65, 1.9, 2.25];
+        const cdTable = [1, 0.90, 0.81, 0.73, 0.66, 0.58];
+        const speedTable = [228, 255, 282, 310, 338, 370];
+        const magnetTable = [78, 113, 148, 191, 234, 296];
+
+        player.damageMult = dmgTable[clamp(lv.dmg || 0, 0, 5)] * (player.odDmgMult || 1);
+        player.cdMult = cdTable[clamp(lv.cd || 0, 0, 5)] * (player.odCdMult || 1);
+        player.speed = Math.round(speedTable[clamp(lv.speed || 0, 0, 5)] * (player.odSpeedMult || 1));
+        player.pickupRadius = Math.round(magnetTable[clamp(lv.magnet || 0, 0, 5)] * (player.odPickupMult || 1));
+        player.xpMult = (player.baseXpMult || 1) * (player.odXpMult || 1);
+      }
+
       function resetPlayer(stageCfg) {
+        const baseXp = stageCfg.xpMult || 1;
         player = {
           x: mapW / 2,
           y: mapH / 2,
@@ -1941,9 +2006,14 @@
           damageMult: 1,
           cdMult: 1,
           pickupRadius: 78,
-          xpMult: stageCfg.xpMult || 1,
+          baseXpMult: baseXp,
+          xpMult: baseXp,
+          odDmgMult: 1,
+          odCdMult: 1,
+          odSpeedMult: 1,
+          odPickupMult: 1,
+          odXpMult: 1,
           overdriveCount: 0,
-          orbitAngle: 0,
           levels: {
             act_volley: 0, act_orbit: 0, act_lightning: 0, act_nova: 0,
             act_missile: 0, act_laser: 0, act_boomerang: 0, act_singularity: 0,
@@ -1955,6 +2025,7 @@
             pulse: 0
           }
         };
+        recalcPlayerStats();
       }
 
       function initGame(mode, stageIdx = 0) {
@@ -2000,8 +2071,9 @@
         healDropTimer = 14;
         screenShake = 0;
 
-        camX = clamp(player.x - viewW / 2, 0, Math.max(0, mapW - viewW));
-        camY = clamp(player.y - viewH / 2, 0, Math.max(0, mapH - viewH));
+        const initCam = getTargetCameraPos();
+        camX = initCam.x;
+        camY = initCam.y;
 
         [startOverlay, levelupOverlay, pauseOverlay, gameoverOverlay].forEach(el => el.classList.remove('active'));
         elBossWrap.classList.add('hidden');
@@ -2023,7 +2095,7 @@
         if (gameMode !== 'endless' || !player || player.hp <= 0) return;
         try {
           const snapshot = {
-            v: 4,
+            v: 5,
             wave: endlessWave,
             waveTimer: endlessWaveTimer,
             waveSpawningDone: endlessWaveSpawningDone,
@@ -2037,9 +2109,20 @@
               level: player.level, xp: player.xp, nextXp: player.nextXp,
               levels: { ...player.levels },
               overdriveCount: player.overdriveCount,
-              damageMult: player.damageMult, cdMult: player.cdMult,
-              speed: player.speed, pickupRadius: player.pickupRadius, xpMult: player.xpMult
+              baseXpMult: player.baseXpMult,
+              odDmgMult: player.odDmgMult,
+              odCdMult: player.odCdMult,
+              odSpeedMult: player.odSpeedMult,
+              odPickupMult: player.odPickupMult,
+              odXpMult: player.odXpMult
             },
+            enemies: enemies.slice(0, 100).map(e => ({
+              x: e.x, y: e.y, radius: e.radius, hp: e.hp, maxHp: e.maxHp,
+              speed: e.speed, damage: e.damage, color: e.color, kind: e.kind,
+              isBoss: !!e.isBoss, elite: !!e.elite,
+              shootTimer: e.shootTimer ?? 1.8, chillTimer: e.chillTimer ?? 0,
+              bossTitle: e.bossTitle || ''
+            })),
             gems: gems.slice(0, 120).map(g => ({ x: g.x, y: g.y, value: g.value, radius: g.radius, color: g.color })),
             pickups: pickups.slice(0, 20).map(pk => ({ x: pk.x, y: pk.y, value: pk.value, radius: pk.radius, pulse: pk.pulse }))
           };
@@ -2070,14 +2153,16 @@
           xp: snap.player.xp,
           nextXp: snap.player.nextXp,
           overdriveCount: snap.player.overdriveCount || 0,
-          damageMult: snap.player.damageMult || 1,
-          cdMult: snap.player.cdMult || 1,
-          speed: snap.player.speed || 228,
-          pickupRadius: snap.player.pickupRadius || 78,
-          xpMult: snap.player.xpMult || 1,
+          baseXpMult: snap.player.baseXpMult || stageCfg.xpMult || 1.2,
+          odDmgMult: snap.player.odDmgMult || 1,
+          odCdMult: snap.player.odCdMult || 1,
+          odSpeedMult: snap.player.odSpeedMult || 1,
+          odPickupMult: snap.player.odPickupMult || 1,
+          odXpMult: snap.player.odXpMult || 1,
           invulnTimer: 1.2
         });
         if (snap.player.levels) Object.assign(player.levels, snap.player.levels);
+        recalcPlayerStats();
 
         equippedSkills = [];
         if (Array.isArray(snap.equippedSkills)) {
@@ -2094,9 +2179,30 @@
         });
 
         bullets = []; enemyBullets = []; boomerangs = []; bladeStorms = []; vortices = []; orbitalStrikes = []; pendingSkills = [];
-        enemies = []; particles = []; floatTexts = []; lightningArcs = []; laserBeams = []; shockwaves = [];
+        particles = []; floatTexts = []; lightningArcs = []; laserBeams = []; shockwaves = [];
         gems = Array.isArray(snap.gems) ? snap.gems.map(g => ({ ...g })) : [];
         pickups = Array.isArray(snap.pickups) ? snap.pickups.map(pk => ({ ...pk })) : [];
+
+        // 恢复场上敌人，防止通过退出重进跳过清场或删除 Boss
+        enemies = Array.isArray(snap.enemies)
+          ? snap.enemies.map(e => ({
+              x: clamp(e.x, 40, mapW - 40),
+              y: clamp(e.y, 40, mapH - 40),
+              radius: e.radius || 12,
+              hp: Math.max(1, e.hp || 10),
+              maxHp: Math.max(1, e.maxHp || e.hp || 10),
+              speed: e.speed || 100,
+              damage: e.damage || 10,
+              color: e.color || '#f43f5e',
+              kind: e.kind || 'swarmer',
+              isBoss: !!e.isBoss,
+              elite: !!e.elite,
+              shootTimer: e.shootTimer ?? 1.8,
+              hitFlash: 0,
+              chillTimer: e.chillTimer ?? 0,
+              bossTitle: e.bossTitle || ''
+            }))
+          : [];
 
         score = snap.score || 0;
         kills = snap.kills || 0;
@@ -2105,15 +2211,30 @@
         endlessWaveTimer = snap.waveTimer ?? 22;
         endlessWaveSpawningDone = !!snap.waveSpawningDone;
         endlessBossSpawnedForWave = !!snap.bossSpawnedForWave;
+
+        // 兼容旧存档：如果处于清场阶段但没有敌人记录，则回退为刷怪阶段防止白嫖跳波
+        if (endlessWaveSpawningDone && enemies.length === 0) {
+          endlessWaveSpawningDone = false;
+          endlessWaveTimer = Math.max(8, snap.waveTimer || 12);
+        }
+
+        const restoredBoss = enemies.find(e => e.isBoss);
+        if (restoredBoss) {
+          elBossName.textContent = restoredBoss.bossTitle || L(`👑 无尽领主 · 波次 ${endlessWave}`, `👑 Endless Overlord · W${endlessWave}`);
+          elBossWrap.classList.remove('hidden');
+        } else {
+          elBossWrap.classList.add('hidden');
+        }
+
         spawnTimer = 0.6;
         healDropTimer = 14;
         screenShake = 0;
 
-        camX = clamp(player.x - viewW / 2, 0, Math.max(0, mapW - viewW));
-        camY = clamp(player.y - viewH / 2, 0, Math.max(0, mapH - viewH));
+        const resumeCam = getTargetCameraPos();
+        camX = resumeCam.x;
+        camY = resumeCam.y;
 
         [startOverlay, levelupOverlay, pauseOverlay, gameoverOverlay].forEach(el => el.classList.remove('active'));
-        elBossWrap.classList.add('hidden');
         updateLoadoutDock();
         skillAim.active = false;
         skillAim.slot = -1;
@@ -2200,7 +2321,7 @@
 
       function spawnEnemy(isBoss = false) {
         const angle = Math.random() * Math.PI * 2;
-        const dist = Math.max(viewW, viewH) * 0.56 + 60;
+        const dist = Math.max(worldViewW, worldViewH) * 0.56 + 60;
         const x = clamp(player.x + Math.cos(angle) * dist, 40, mapW - 40);
         const y = clamp(player.y + Math.sin(angle) * dist, 40, mapH - 40);
 
@@ -2287,7 +2408,6 @@
             y: clamp(player.y + Math.sin(player.facingAngle) * fallbackDist, 40, mapH - 40)
           };
         }
-        // 点按自瞄削弱：锁敌范围缩短为 72%，仅就近锁定且附带明显散布偏移
         if (forAutoTap) {
           const autoRange = maxRange * 0.72;
           const near = findNearestEnemy(autoRange);
@@ -2334,7 +2454,6 @@
         const dist = Math.hypot(tx - player.x, ty - player.y);
         player.facingAngle = Math.atan2(ty - player.y, tx - player.x);
 
-        // 手动拖动瞄准享有更快的响应速度，点按自瞄延迟略长
         const delayMult = isManual ? 0.88 : 1.08;
         const throwDur = clamp(0.28 + dist / 860, 0.30, 0.56) * delayMult;
 
@@ -2694,7 +2813,7 @@
       }
 
       // =========================================
-      // 8. 升级三选一系统（最多4个不同主动技）
+      // 8. 升级三选一系统（独立叠加超频 + 经验溢出连升）
       // =========================================
       function triggerLevelUp() {
         gameState = 'LEVELUP';
@@ -2797,10 +2916,20 @@
       function applyUpgrade(item) {
         if (item.type === 'overdrive') {
           player.overdriveCount++;
-          if (item.id === 'od_fury') { player.damageMult *= 1.22; player.cdMult *= 0.92; }
-          else if (item.id === 'od_quantum') { player.xpMult *= 1.25; player.pickupRadius = Math.round(player.pickupRadius * 1.20); }
-          else if (item.id === 'od_armor') { player.maxHp += 35; player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.35)); }
-          else if (item.id === 'od_repair') { player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.60)); player.speed = Math.round(player.speed * 1.06); }
+          if (item.id === 'od_fury') {
+            player.odDmgMult *= 1.22;
+            player.odCdMult *= 0.92;
+          } else if (item.id === 'od_quantum') {
+            player.odXpMult *= 1.25;
+            player.odPickupMult *= 1.20;
+          } else if (item.id === 'od_armor') {
+            player.maxHp += 35;
+            player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.35));
+          } else if (item.id === 'od_repair') {
+            player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.60));
+            player.odSpeedMult *= 1.06;
+          }
+          recalcPlayerStats();
         } else {
           const prevLv = player.levels[item.id] || 0;
           player.levels[item.id] = prevLv + 1;
@@ -2809,20 +2938,14 @@
             if (prevLv === 0 && equippedSkills.length < MAX_EQUIPPED_SKILLS) {
               equippedSkills.push({ id: item.id, cd: 0 });
             }
-          } else if (item.id === 'dmg') {
-            player.damageMult = [1, 1.2, 1.4, 1.65, 1.9, 2.25][player.levels.dmg];
-          } else if (item.id === 'cd') {
-            player.cdMult = [1, 0.90, 0.81, 0.73, 0.66, 0.58][player.levels.cd];
-          } else if (item.id === 'speed') {
-            player.speed = [228, 255, 282, 310, 338, 370][player.levels.speed];
-          } else if (item.id === 'magnet') {
-            player.pickupRadius = [78, 113, 148, 191, 234, 296][player.levels.magnet];
           } else if (item.id === 'hp') {
             const bonusTable = [0, 35, 70, 110, 155, 210];
             const healTable = [0, 35, 45, 55, 65, 9999];
             const lv = player.levels.hp;
             player.maxHp += bonusTable[lv] - bonusTable[lv - 1];
             player.hp = Math.min(player.maxHp, player.hp + healTable[lv]);
+          } else {
+            recalcPlayerStats();
           }
         }
 
@@ -2831,6 +2954,17 @@
         updateSkillUI();
         updateHUD();
         saveEndlessProgress();
+
+        // 处理高额经验溢出：如果仍满足升级条件，立即连续触发下一次升级选卡
+        if (player.xp >= player.nextXp) {
+          player.xp -= player.nextXp;
+          player.level++;
+          player.nextXp = Math.round(player.nextXp * 1.28 + 8);
+          updateHUD();
+          triggerLevelUp();
+          return;
+        }
+
         gameState = 'PLAYING';
         lastTimestamp = performance.now();
       }
@@ -2983,10 +3117,9 @@
         }
 
         // 镜头跟随
-        const targetCamX = clamp(player.x - viewW / 2, 0, Math.max(0, mapW - viewW));
-        const targetCamY = clamp(player.y - viewH / 2, 0, Math.max(0, mapH - viewH));
-        camX += (targetCamX - camX) * Math.min(1, dt * 10);
-        camY += (targetCamY - camY) * Math.min(1, dt * 10);
+        const camTarget = getTargetCameraPos();
+        camX += (camTarget.x - camX) * Math.min(1, dt * 10);
+        camY += (camTarget.y - camY) * Math.min(1, dt * 10);
 
         // 2) 关卡/无尽刷怪与清场推进逻辑
         if (gameMode === 'stage') {
@@ -3437,6 +3570,7 @@
         const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
 
         ctx.save();
+        ctx.scale(camZoom, camZoom);
         ctx.translate(-camX + shakeX, -camY + shakeY);
 
         // 竞技场深色底板与赛博网格
@@ -3445,19 +3579,19 @@
 
         const step = 60;
         const startX = Math.max(0, Math.floor(camX / step) * step);
-        const endX = Math.min(mapW, camX + viewW + step);
+        const endX = Math.min(mapW, camX + worldViewW + step);
         const startY = Math.max(0, Math.floor(camY / step) * step);
-        const endY = Math.min(mapH, camY + viewH + step);
+        const endY = Math.min(mapH, camY + worldViewH + step);
         ctx.strokeStyle = stageCfg.gridColor;
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let x = startX; x <= endX; x += step) {
           ctx.moveTo(x, Math.max(0, camY));
-          ctx.lineTo(x, Math.min(mapH, camY + viewH));
+          ctx.lineTo(x, Math.min(mapH, camY + worldViewH));
         }
         for (let y = startY; y <= endY; y += step) {
           ctx.moveTo(Math.max(0, camX), y);
-          ctx.lineTo(Math.min(mapW, camX + viewW), y);
+          ctx.lineTo(Math.min(mapW, camX + worldViewW), y);
         }
         ctx.stroke();
 
@@ -3500,7 +3634,6 @@
             ctx.stroke();
             ctx.restore();
           } else if (p.kind === 'throw') {
-            // 落点虚线预警圈 + 倒计时收缩环
             ctx.save();
             ctx.setLineDash([6, 5]);
             ctx.strokeStyle = `${p.color}aa`;
@@ -3516,7 +3649,6 @@
             ctx.lineWidth = 1.5;
             ctx.stroke();
 
-            // 空中抛物线拖尾与发光投掷物本体
             if (p.trail && p.trail.length > 1) {
               ctx.beginPath();
               ctx.moveTo(p.trail[0].x, p.trail[0].y);
@@ -3715,7 +3847,6 @@
           ctx.fill();
           ctx.stroke();
 
-          // 重装兵琥珀金能量护盾环
           if (e.kind === 'tank') {
             ctx.beginPath();
             ctx.arc(e.x, e.y, drawR + 4.5, 0, Math.PI * 2);
@@ -3727,7 +3858,6 @@
             ctx.shadowBlur = 0;
           }
 
-          // 寒冰减速银白虚线霜环
           if (e.chillTimer > 0) {
             ctx.beginPath();
             ctx.setLineDash([4, 3]);
@@ -3753,7 +3883,6 @@
         const hurtBlink = player.invulnTimer > 0 && Math.floor(elapsedTime * 24) % 2 === 0;
         const auraR = player.radius + 11 + Math.sin(elapsedTime * 4.5) * 1.5;
 
-        // 外圈旋转虚线防护环
         ctx.beginPath();
         ctx.setLineDash([5, 6]);
         ctx.arc(player.x, player.y, auraR + 4, elapsedTime * 1.4, elapsedTime * 1.4 + Math.PI * 2);
@@ -3762,7 +3891,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // 发光核心本体
         ctx.shadowColor = hurtBlink ? '#ff2a55' : '#00f0ff';
         ctx.shadowBlur = 20;
 
@@ -3784,7 +3912,6 @@
         ctx.fillStyle = '#ffffff';
         ctx.fill();
 
-        // 独立朝向三角指针
         const dirX = player.x + Math.cos(player.facingAngle) * (player.radius + 9);
         const dirY = player.y + Math.sin(player.facingAngle) * (player.radius + 9);
         drawPolygon(dirX, dirY, 5.5, 3, player.facingAngle);
@@ -3792,7 +3919,6 @@
         ctx.fill();
         ctx.restore();
 
-        // 玩家正下方随身血条（与左上角 HUD 同步）
         const barW = 46, barH = 5.5;
         const barX = player.x - barW / 2, barY = player.y + player.radius + 17;
         const hpRatio = clamp(player.hp / Math.max(1, player.maxHp), 0, 1);
@@ -3801,7 +3927,7 @@
         ctx.fillStyle = hpRatio > 0.35 ? '#4ade80' : '#f43f5e';
         ctx.fillRect(barX, barY, barW * hpRatio, barH);
 
-        // 脉冲能量弹、追踪导弹（带尾焰与箭头弹头）、寒冰菱形冰晶
+        // 脉冲能量弹、追踪导弹、寒冰菱形冰晶
         bullets.forEach(b => {
           if (b.homing) {
             if (b.trail && b.trail.length > 1) {
@@ -3871,7 +3997,7 @@
           ctx.restore();
         }
 
-        // 磁暴回旋锯片（六边形齿轮 + 中心亮白轴心）
+        // 磁暴回旋锯片
         boomerangs.forEach(bm => {
           ctx.save();
           ctx.translate(bm.x, bm.y);
@@ -3891,7 +4017,7 @@
           ctx.restore();
         });
 
-        // 光子死光双层激光束（外层霓虹光晕 + 内层纯白光芯）
+        // 光子死光双层激光束
         laserBeams.forEach(lb => {
           const alpha = clamp(lb.life / lb.maxLife, 0, 1);
           ctx.save();
@@ -3991,10 +4117,11 @@
           const stats = getSkillStats(skillAim.slot);
           if (stats) {
             const { def, radius } = stats;
-            const screenTx = skillAim.worldTargetX - camX;
-            const screenTy = skillAim.worldTargetY - camY;
-            const screenPx = player.x - camX;
-            const screenPy = player.y - camY;
+            const screenTx = (skillAim.worldTargetX - camX) * camZoom;
+            const screenTy = (skillAim.worldTargetY - camY) * camZoom;
+            const screenPx = (player.x - camX) * camZoom;
+            const screenPy = (player.y - camY) * camZoom;
+            const screenRadius = radius * camZoom;
 
             ctx.save();
             ctx.setLineDash([6, 5]);
@@ -4012,7 +4139,7 @@
             ctx.shadowColor = def.color;
             ctx.shadowBlur = 14;
             ctx.beginPath();
-            ctx.arc(screenTx, screenTy, radius, 0, Math.PI * 2);
+            ctx.arc(screenTx, screenTy, screenRadius, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
@@ -4060,7 +4187,7 @@
       }
 
       // =========================================
-      // 12. 交互事件绑定（键盘 + 左摇杆 + 右技能轮盘 + 按钮）
+      // 12. 交互事件绑定（键盘 + 左摇杆 + 右技能轮盘 + 失焦防卡键 + 按钮）
       // =========================================
       window.addEventListener('keydown', (e) => {
         if (e.key in keys) keys[e.key] = true;
@@ -4084,12 +4211,24 @@
         if (e.key in keys) keys[e.key] = false;
       });
 
-      // 画布左手摇杆（支持多指触控，与右侧技能互不冲突）
+      // 窗口失焦时重置所有按键与触控状态，防止角色卡方向撞墙
+      window.addEventListener('blur', () => {
+        for (const k in keys) keys[k] = false;
+        joystick.active = false;
+        joystick.pointerId = null;
+        joystick.dx = 0;
+        joystick.dy = 0;
+        skillAim.active = false;
+        skillAim.slot = -1;
+        skillAim.pointerId = null;
+        updateSkillUI();
+      });
+
       canvas.addEventListener('pointerdown', (e) => {
         if (gameState !== 'PLAYING') return;
         sfx.init();
         const pt = toGameCoords(e.clientX, e.clientY);
-        if (pt.x > viewW * 0.62 && pt.y > viewH * 0.45) return; // 给右下技能区让位
+        if (pt.x > viewW * 0.62 && pt.y > viewH * 0.45) return;
         if (joystick.active) return;
         joystick.active = true;
         joystick.pointerId = e.pointerId;
@@ -4136,7 +4275,6 @@
         endSkillPointer(e.pointerId);
       });
 
-      // 右下主动技能按钮：点按自动瞄准 / 长按拖动自由瞄准
       function beginSkillPointer(slot, pointerId) {
         if (gameState !== 'PLAYING') return;
         sfx.init();
@@ -4214,6 +4352,7 @@
       });
 
       // UI 按钮事件
+      elMuteBtn.addEventListener('click', toggleMute);
       document.getElementById('menu-lang-btn').addEventListener('click', toggleLanguage);
       document.getElementById('hud-lang-btn').addEventListener('click', toggleLanguage);
       document.getElementById('menu-fs-btn').addEventListener('click', requestLandscapeFullscreen);
