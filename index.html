@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <link rel="icon" href="data:," />
   <title>霓虹幸存者：无尽突围</title>
   <style>
     /* =========================================
-       全局基础样式与防误触设置
+       全局基础样式与竖屏防误触设置
        ========================================= */
     * {
       box-sizing: border-box;
@@ -16,6 +16,13 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      #start-overlay .panel-topbar > span { display: none; }
+      #start-overlay .panel-topbar { justify-content: center; }
+      #start-overlay .top-action-group { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+      #start-overlay .mini-pill-btn { min-height: 38px; padding: 4px 4px; font-size: 10.5px; white-space: nowrap; }
     }
 
     html, body {
@@ -35,17 +42,6 @@
       height: 100%;
       overflow: hidden;
       background: #050814;
-      transform-origin: center center;
-    }
-
-    /* 软件强制横屏模式（当手机系统或App锁定竖屏时兜底生效） */
-    #game-wrap.force-landscape {
-      inset: auto;
-      top: 50%;
-      left: 50%;
-      width: 100dvh;
-      height: 100vw;
-      transform: translate(-50%, -50%) rotate(90deg);
     }
 
     #game-canvas {
@@ -60,34 +56,42 @@
     }
 
     /* =========================================
-       顶部 HUD 状态栏（手机横屏防重叠紧凑设计）
+       顶部竖屏双行紧凑 HUD 状态栏
        ========================================= */
     #hud-top {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 6px calc(12px + env(safe-area-inset-left, 0px));
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 6px calc(10px + env(safe-area-inset-left, 0px));
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
       pointer-events: none;
       z-index: 15;
     }
 
-    .hud-left {
+    .hud-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hud-bars-col {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      width: min(210px, 34vw);
+      flex: 1;
+      min-width: 0;
+      max-width: 165px;
     }
 
     .bar-track {
       position: relative;
       height: 14px;
-      background: rgba(10, 16, 34, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(10, 16, 34, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 999px;
       overflow: hidden;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -116,7 +120,7 @@
       font-size: 9.5px;
       font-weight: 800;
       color: #fff;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
       font-variant-numeric: tabular-nums;
     }
 
@@ -124,29 +128,31 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      background: rgba(8, 14, 30, 0.78);
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      border-radius: 14px;
-      padding: 4px 12px;
+      justify-content: center;
+      gap: 1px;
+      background: rgba(8, 14, 30, 0.82);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      border-radius: 13px;
+      padding: 4px 10px;
       backdrop-filter: blur(6px);
-      min-width: 112px;
+      min-width: 96px;
+      flex-shrink: 0;
     }
 
     #hud-stage-tag {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #7dd3fc;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       white-space: nowrap;
     }
 
     #hud-timer {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       color: #f8fafc;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       white-space: nowrap;
     }
 
@@ -155,34 +161,23 @@
       text-shadow: 0 0 10px rgba(253, 224, 71, 0.55);
     }
 
-    .hud-right {
+    .hud-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       pointer-events: auto;
-    }
-
-    .hud-stat-pill {
-      background: rgba(8, 14, 30, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 10px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #e2e8f0;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .hud-icon-btn {
       height: 30px;
       min-width: 30px;
-      padding: 0 8px;
-      border-radius: 10px;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      background: rgba(12, 20, 42, 0.88);
+      padding: 0 7px;
+      border-radius: 9px;
+      border: 1px solid rgba(0, 240, 255, 0.36);
+      background: rgba(12, 20, 42, 0.9);
       color: #e0f2fe;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -191,22 +186,58 @@
     }
 
     .hud-icon-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.93);
+    }
+
+    .hud-icon-btn.auto-on {
+      border-color: #00f0ff;
+      background: rgba(0, 240, 255, 0.2);
+      color: #67e8f9;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+    }
+
+    .hud-icon-btn.auto-off {
+      opacity: 0.65;
+    }
+
+    .hud-row-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-sub-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-stat-pill {
+      background: rgba(8, 14, 30, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     /* =========================================
-       左上小地图 & Boss 血条 & 事件横幅
+       左上小地图 & 顶部居中 Boss 血条 & 事件横幅
        ========================================= */
     #minimap-wrap {
       position: absolute;
-      top: calc(56px + env(safe-area-inset-top, 0px));
-      left: calc(12px + env(safe-area-inset-left, 0px));
-      width: 78px;
-      height: 78px;
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      width: 68px;
+      height: 68px;
       border-radius: 12px;
       overflow: hidden;
-      background: rgba(6, 11, 26, 0.78);
-      border: 1px solid rgba(0, 240, 255, 0.32);
+      background: rgba(6, 11, 26, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.34);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
       pointer-events: none;
       z-index: 14;
@@ -220,12 +251,13 @@
 
     #boss-hp-wrap {
       position: absolute;
-      top: calc(56px + env(safe-area-inset-top, 0px));
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(360px, 52vw);
-      background: rgba(12, 10, 24, 0.88);
-      border: 1px solid rgba(251, 113, 133, 0.55);
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      left: calc(86px + env(safe-area-inset-left, 0px));
+      right: calc(10px + env(safe-area-inset-right, 0px));
+      max-width: 340px;
+      margin: 0 auto;
+      background: rgba(12, 10, 24, 0.9);
+      border: 1px solid rgba(251, 113, 133, 0.58);
       border-radius: 12px;
       padding: 5px 10px;
       box-shadow: 0 0 18px rgba(244, 63, 94, 0.35);
@@ -234,16 +266,19 @@
     }
 
     #boss-name {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       color: #fda4af;
       text-align: center;
       margin-bottom: 4px;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .boss-bar-track {
-      height: 9px;
+      height: 8px;
       background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
@@ -258,33 +293,39 @@
 
     #event-banner {
       position: absolute;
-      top: calc(98px + env(safe-area-inset-top, 0px));
+      top: calc(122px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%);
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92));
-      border: 1px solid rgba(253, 224, 71, 0.55);
+      max-width: 90vw;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.94));
+      border: 1px solid rgba(253, 224, 71, 0.58);
       color: #fef08a;
-      padding: 6px 16px;
+      padding: 5px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 900;
-      letter-spacing: 0.5px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
       pointer-events: none;
       z-index: 16;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* =========================================
-       左下角自动武器/被动装备栏
+       底部装备栏（紧贴底部横排技能栏上方）
        ========================================= */
     #loadout-dock {
       position: absolute;
-      left: calc(12px + env(safe-area-inset-left, 0px));
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-      max-width: 44vw;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      width: max-content;
+      max-width: 92vw;
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 4px;
       pointer-events: none;
       z-index: 14;
@@ -294,36 +335,45 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: rgba(8, 14, 30, 0.8);
+      background: rgba(8, 14, 30, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 8px;
-      padding: 2px 5px;
+      padding: 2px 6px;
       font-size: 10px;
       font-weight: 800;
       color: #e2e8f0;
     }
 
     /* =========================================
-       右侧手动战术技能轮盘（最多4个选卡主动技 · 防遮挡布局）
+       底部居中横排战术技能栏（4个主动技 + 1个冲刺键 · 单手拇指黄金热区）
        ========================================= */
     #skill-dock {
       position: absolute;
-      right: calc(12px + env(safe-area-inset-right, 0px));
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      width: 215px;
-      height: 215px;
-      pointer-events: none;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(7, 12, 26, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      pointer-events: auto;
       z-index: 16;
     }
 
     .skill-btn {
-      position: absolute;
-      width: 56px;
-      height: 56px;
+      position: relative;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(24, 34, 68, 0.94), rgba(8, 12, 26, 0.96));
+      background: radial-gradient(circle at 30% 30%, rgba(24, 34, 68, 0.95), rgba(8, 12, 26, 0.98));
       border: 2px solid rgba(0, 240, 255, 0.55);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(0, 240, 255, 0.2);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 0 10px rgba(0, 240, 255, 0.2);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -331,11 +381,11 @@
       pointer-events: auto;
       touch-action: none;
       cursor: pointer;
+      flex-shrink: 0;
       transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
     }
 
     .skill-btn.empty-slot {
-      display: flex;
       opacity: 0.42;
       border-style: dashed;
       border-color: rgba(148, 163, 184, 0.48);
@@ -350,7 +400,7 @@
     }
 
     .skill-btn.empty-slot .skill-icon {
-      font-size: 18px;
+      font-size: 17px;
       color: #94a3b8;
       filter: none;
     }
@@ -360,38 +410,25 @@
       color: #94a3b8;
     }
 
-    /* MOBA 标准四键扇形圆弧排布 */
-    .skill-btn[data-slot="0"] {
-      right: 4px;
-      bottom: 4px;
-      width: 66px;
-      height: 66px;
-    }
-
-    .skill-btn[data-slot="1"] {
-      right: 84px;
-      bottom: 10px;
-    }
-
-    .skill-btn[data-slot="2"] {
-      right: 68px;
-      bottom: 78px;
-    }
-
-    .skill-btn[data-slot="3"] {
-      right: 10px;
-      bottom: 88px;
-    }
-
     .skill-btn.ready {
       border-color: var(--skill-color, #00f0ff);
-      box-shadow: 0 0 18px var(--skill-glow, rgba(0, 240, 255, 0.45)), inset 0 0 12px var(--skill-glow, rgba(0, 240, 255, 0.25));
+      box-shadow: 0 0 16px var(--skill-glow, rgba(0, 240, 255, 0.45)), inset 0 0 10px var(--skill-glow, rgba(0, 240, 255, 0.25));
     }
 
     .skill-btn.aiming {
-      transform: scale(1.12);
+      transform: scale(1.14);
       border-color: #fde047;
-      box-shadow: 0 0 24px rgba(253, 224, 71, 0.75);
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.8);
+    }
+
+    .dash-dock-btn {
+      border-color: rgba(56, 189, 248, 0.72);
+      background: radial-gradient(circle at 30% 30%, rgba(14, 116, 144, 0.9), rgba(8, 18, 36, 0.96));
+    }
+
+    .dash-dock-btn.on-cd {
+      opacity: 0.58;
+      border-color: rgba(148, 163, 184, 0.4);
     }
 
     .skill-ring-svg {
@@ -418,25 +455,21 @@
     }
 
     .skill-icon {
-      font-size: 21px;
+      font-size: 20px;
       line-height: 1;
       z-index: 2;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
-    }
-
-    .skill-btn[data-slot="0"] .skill-icon {
-      font-size: 25px;
     }
 
     .skill-cd-mask {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background: rgba(4, 7, 16, 0.76);
+      background: rgba(4, 7, 16, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       color: #f8fafc;
       font-variant-numeric: tabular-nums;
@@ -450,7 +483,7 @@
       background: #0f172a;
       border: 1px solid rgba(0, 240, 255, 0.55);
       color: #e0f2fe;
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 900;
       padding: 0 5px;
       border-radius: 999px;
@@ -472,58 +505,29 @@
       z-index: 4;
     }
 
-    /* 竖屏轻提示条（可一键切换全屏横屏） */
-    #portrait-tip {
-      position: absolute;
-      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: #bae6fd;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      z-index: 25;
-      white-space: nowrap;
-    }
-
-    #portrait-tip button {
-      background: #0284c7;
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    @media (orientation: portrait) and (max-width: 640px) {
-      #portrait-tip {
-        display: flex;
+    @media (max-width: 360px) {
+      #skill-dock {
+        gap: 6px;
+        padding: 5px 8px;
       }
-      .hud-stat-pill {
-        display: none;
+      .skill-btn {
+        width: 48px;
+        height: 48px;
       }
     }
 
     /* =========================================
-       通用全屏弹窗遮罩与面板（横屏自适应双列）
+       通用竖屏单列弹窗遮罩与面板
        ========================================= */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(3, 7, 18, 0.82);
+      background: rgba(3, 7, 18, 0.84);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
     }
 
@@ -533,41 +537,61 @@
 
     .panel {
       width: 100%;
-      max-width: 520px;
-      max-height: 92%;
+      max-width: 440px;
+      max-height: 94%;
       overflow-y: auto;
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(8, 12, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.97), rgba(8, 12, 26, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.36);
       border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(0, 240, 255, 0.12);
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68), 0 0 30px rgba(0, 240, 255, 0.14);
       text-align: center;
+    }
+
+    /* 主菜单一屏适配：禁止外层整体滚动，仅允许底部关卡栏局部滑动 */
+    #start-overlay .panel {
+      height: min(94dvh, 760px);
+      max-height: 94dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
     }
 
     .panel-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 4px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
     }
 
     .top-action-group {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
+      margin-left: auto;
+      flex-wrap: nowrap;
     }
 
     .mini-pill-btn {
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.42);
       color: #e0f2fe;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-pill-btn.auto-on {
+      border-color: #00f0ff;
+      background: rgba(0, 240, 255, 0.22);
+      color: #67e8f9;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
     }
 
     .mini-pill-btn.export-btn {
@@ -586,88 +610,89 @@
       outline-offset: 2px;
     }
 
-    @media (max-width: 640px) {
-      #start-overlay .panel-topbar > span { display: none; }
-      #start-overlay .panel-topbar { justify-content: center; }
-      #start-overlay .top-action-group { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-      #start-overlay .mini-pill-btn { min-height: 40px; padding: 4px 2px; font-size: 10px; white-space: nowrap; }
-    }
-
     .game-title {
-      font-size: 26px;
+      font-size: 22px;
       font-weight: 900;
       background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      letter-spacing: 1px;
-      margin-bottom: 4px;
+      letter-spacing: 0.8px;
+      margin-bottom: 2px;
+      flex-shrink: 0;
     }
 
     .game-subtitle {
-      font-size: 12px;
+      font-size: 11px;
       color: #94a3b8;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .menu-stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .stat-box {
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      padding: 8px 6px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 11px;
+      padding: 6px 4px;
     }
 
     .stat-box .k {
-      font-size: 10px;
+      font-size: 9.5px;
       color: #94a3b8;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .stat-box .v {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       color: #38bdf8;
       font-variant-numeric: tabular-nums;
     }
 
     .section-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #7dd3fc;
       text-align: left;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-shrink: 0;
     }
 
+    /* 仅关卡栏内部可垂直滑动（默认可见 1~20 关，下滑查看 21~25 关） */
     .stage-grid-wrap {
-      max-height: 190px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 4px;
-      background: rgba(5, 9, 20, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px;
+      background: rgba(5, 9, 20, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .stage-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
 
     .stage-cell {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 10px;
-      padding: 6px 2px;
+      border-radius: 9px;
+      padding: 5px 2px;
       color: #e2e8f0;
       font-size: 11px;
       font-weight: 800;
@@ -680,8 +705,8 @@
 
     .stage-cell.selected {
       border-color: #00f0ff;
-      background: rgba(0, 240, 255, 0.16);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+      background: rgba(0, 240, 255, 0.18);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.38);
       color: #fff;
     }
 
@@ -691,48 +716,54 @@
     }
 
     .stage-cell.boss-stage {
-      border-color: rgba(251, 113, 133, 0.45);
+      border-color: rgba(251, 113, 133, 0.48);
     }
 
     .stage-cell .st-sub {
-      font-size: 9px;
+      font-size: 8.5px;
       color: #94a3b8;
     }
 
     .stage-info-bar {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.86);
       border: 1px solid rgba(56, 189, 248, 0.24);
       border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 11px;
+      padding: 6px 9px;
+      font-size: 10.5px;
       color: #cbd5e1;
       text-align: left;
-      margin-bottom: 10px;
-      line-height: 1.45;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      flex-shrink: 0;
     }
 
     .control-hint-mini {
-      font-size: 11px;
+      font-size: 10px;
       color: #94a3b8;
-      line-height: 1.5;
-      margin-bottom: 10px;
-      background: rgba(15, 23, 42, 0.65);
-      border-radius: 10px;
-      padding: 7px 10px;
+      line-height: 1.35;
+      margin-bottom: 0;
+      background: rgba(15, 23, 42, 0.68);
+      border-radius: 9px;
+      padding: 5px 8px;
       border: 1px dashed rgba(148, 163, 184, 0.25);
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn-row {
       display: flex;
       gap: 8px;
       width: 100%;
+      flex-shrink: 0;
     }
 
     .neon-btn {
       flex: 1;
       border: none;
-      border-radius: 14px;
-      padding: 12px 16px;
+      border-radius: 13px;
+      padding: 11px 14px;
       font-size: 14px;
       font-weight: 900;
       color: #fff;
@@ -763,15 +794,15 @@
 
     .btn-reset-save {
       flex: 0 0 auto;
-      padding: 12px 12px;
+      padding: 13px 14px;
       background: rgba(51, 65, 85, 0.9);
       border: 1px solid rgba(248, 113, 113, 0.45);
       color: #fecaca;
-      font-size: 12px;
+      font-size: 12.5px;
     }
 
     /* =========================================
-       升级三选一卡牌样式
+       竖屏单列升级三选一宽幅卡牌
        ========================================= */
     .cards-list {
       display: flex;
@@ -783,10 +814,10 @@
     .upgrade-card {
       width: 100%;
       text-align: left;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      border-radius: 14px;
-      padding: 12px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 15px;
+      padding: 13px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -797,20 +828,20 @@
 
     .upgrade-card:hover, .upgrade-card:active {
       border-color: #00f0ff;
-      background: rgba(24, 38, 68, 0.96);
+      background: rgba(24, 38, 68, 0.98);
       transform: translateY(-1px);
     }
 
     .card-icon {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 12px;
-      background: rgba(8, 14, 30, 0.9);
+      background: rgba(8, 14, 30, 0.92);
       border: 1px solid rgba(56, 189, 248, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 23px;
       flex-shrink: 0;
     }
 
@@ -828,7 +859,7 @@
     }
 
     .card-name {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 900;
       color: #f8fafc;
       white-space: nowrap;
@@ -873,187 +904,44 @@
       color: #cbd5e1;
       line-height: 1.4;
     }
-
-    /* =========================================
-       横屏宽屏下主菜单与升级界面自动展开为宽幅双列布局
-       （同时兼容原生横屏与软件强制横屏 .is-landscape）
-       ========================================= */
-    #game-wrap.is-landscape #portrait-tip {
-      display: none !important;
-    }
-
-    #game-wrap.is-landscape .overlay {
-      padding: 8px calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
-    }
-
-    #game-wrap.is-landscape .panel {
-      max-width: min(760px, 94%);
-      max-height: 94%;
-      padding: 12px 16px;
-      border-radius: 18px;
-    }
-
-    #game-wrap.is-landscape .menu-landscape-body {
-      display: grid;
-      grid-template-columns: 1.05fr 1.15fr;
-      gap: 12px;
-      align-items: stretch;
-      text-align: left;
-    }
-
-    #game-wrap.is-landscape .menu-col-left,
-    #game-wrap.is-landscape .menu-col-right {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    #game-wrap.is-landscape .game-title {
-      font-size: 21px !important;
-      margin-bottom: 2px !important;
-    }
-
-    #game-wrap.is-landscape .game-subtitle {
-      font-size: 10.5px !important;
-      margin-bottom: 8px !important;
-    }
-
-    #game-wrap.is-landscape .menu-stats-row {
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    #game-wrap.is-landscape .stat-box {
-      padding: 5px 4px;
-    }
-
-    #game-wrap.is-landscape .stat-box .v {
-      font-size: 13px;
-    }
-
-    #game-wrap.is-landscape .stage-grid-wrap {
-      max-height: 142px !important;
-      margin-bottom: 6px !important;
-    }
-
-    #game-wrap.is-landscape .stage-info-bar {
-      padding: 5px 8px;
-      font-size: 10.5px;
-      margin-bottom: 0;
-    }
-
-    #game-wrap.is-landscape .control-hint-mini {
-      margin-bottom: 6px !important;
-      padding: 5px 8px !important;
-      font-size: 10px !important;
-      line-height: 1.38;
-    }
-
-    #game-wrap.is-landscape .neon-btn {
-      padding: 9px 12px !important;
-      font-size: 12.5px !important;
-    }
-
-    #game-wrap.is-landscape .cards-list {
-      display: grid !important;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px !important;
-      margin-top: 8px !important;
-    }
-
-    #game-wrap.is-landscape .upgrade-card {
-      flex-direction: column !important;
-      align-items: flex-start !important;
-      padding: 9px !important;
-      gap: 6px !important;
-    }
-
-    #game-wrap.is-landscape .card-icon {
-      width: 34px !important;
-      height: 34px !important;
-      font-size: 18px !important;
-    }
-
-    #game-wrap.is-landscape .card-name {
-      font-size: 12.5px;
-    }
-
-    #game-wrap.is-landscape .card-desc {
-      font-size: 10.5px;
-      line-height: 1.32;
-    }
-
-    #game-wrap.is-landscape #hud-top {
-      padding-top: calc(6px + env(safe-area-inset-top, 0px));
-      gap: 6px;
-    }
-
-    #game-wrap.is-landscape .hud-left {
-      width: min(190px, 28%);
-    }
-
-    #game-wrap.is-landscape #minimap-wrap {
-      top: calc(48px + env(safe-area-inset-top, 0px));
-      width: 66px;
-      height: 66px;
-    }
-
-    #game-wrap.is-landscape #boss-hp-wrap {
-      top: calc(48px + env(safe-area-inset-top, 0px));
-      width: min(320px, 46%);
-    }
-
-    #game-wrap.is-landscape #event-banner {
-      top: calc(86px + env(safe-area-inset-top, 0px));
-      font-size: 11px;
-      padding: 4px 12px;
-    }
-
-    #game-wrap.is-landscape #loadout-dock {
-      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-      max-width: 44%;
-    }
-
-    /* 矮屏手机横屏（高度<=460px）微缩右下技能轮盘，防止与顶部栏挤压 */
-    #game-wrap.compact-height #skill-dock {
-      transform: scale(0.84);
-      transform-origin: bottom right;
-    }
-
-    #game-wrap.compact-height .panel-topbar {
-      margin-bottom: 6px;
-    }
   </style>
 </head>
 <body>
   <div id="game-wrap">
     <canvas id="game-canvas"></canvas>
 
-    <!-- 顶部 HUD -->
+    <!-- 顶部竖屏双行 HUD -->
     <div id="hud-top">
-      <div class="hud-left">
-        <div class="bar-track">
-          <div class="bar-fill" id="hp-fill"></div>
-          <div class="bar-label" id="hp-text">100 / 100</div>
+      <div class="hud-row-main">
+        <div class="hud-bars-col">
+          <div class="bar-track">
+            <div class="bar-fill" id="hp-fill"></div>
+            <div class="bar-label" id="hp-text">100 / 100</div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="xp-fill" style="width:0%"></div>
+            <div class="bar-label" id="xp-text">LV.1 · 0%</div>
+          </div>
         </div>
-        <div class="bar-track">
-          <div class="bar-fill" id="xp-fill" style="width:0%"></div>
-          <div class="bar-label" id="xp-text">LV.1 · 0%</div>
+
+        <div class="hud-center">
+          <div id="hud-stage-tag">第 1 关</div>
+          <div id="hud-timer">00:45</div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="hud-icon-btn auto-off" id="hud-auto-btn" title="Auto Skill">🤖</button>
+          <button class="hud-icon-btn" id="hud-mute-btn" title="Sound">🔊</button>
+          <button class="hud-icon-btn" id="hud-lang-btn" title="Language">EN</button>
+          <button class="hud-icon-btn" id="hud-pause-btn" title="Pause">⏸</button>
         </div>
       </div>
 
-      <div class="hud-center">
-        <div id="hud-stage-tag">第 1 关</div>
-        <div id="hud-timer">00:45</div>
-      </div>
-
-      <div class="hud-right">
-        <div class="hud-stat-pill" id="hud-kills">☠ 0</div>
-        <div class="hud-stat-pill" id="hud-score">★ 0</div>
-        <button class="hud-icon-btn" id="hud-mute-btn" title="Sound">🔊</button>
-        <button class="hud-icon-btn" id="hud-lang-btn" title="Language">EN</button>
-        <button class="hud-icon-btn" id="hud-dash-btn" title="Dash">⇢</button>
-        <button class="hud-icon-btn" id="hud-pause-btn" title="Pause">⏸</button>
+      <div class="hud-row-sub">
+        <div class="hud-sub-pills">
+          <div class="hud-stat-pill" id="hud-kills">☠ 0</div>
+          <div class="hud-stat-pill" id="hud-score">★ 0</div>
+        </div>
       </div>
     </div>
 
@@ -1073,16 +961,16 @@
     <!-- 动态事件横幅 -->
     <div id="event-banner" class="hidden"></div>
 
-    <!-- 左下角自动武器与被动装备栏 -->
+    <!-- 自动武器与被动装备栏（紧贴底部技能栏上方） -->
     <div id="loadout-dock"></div>
 
-    <!-- 右下角手游主动战术技能轮盘（初始为空，通过升级选卡装配，最多4个独立技能） -->
+    <!-- 底部居中横排战术技能栏（4个主动技 + 1个专属冲刺键） -->
     <div id="skill-dock">
       <button class="skill-btn empty-slot" data-slot="0" id="skill-btn-0" aria-label="Active Skill 1">
         <span class="skill-key-hint">J</span>
-        <svg class="skill-ring-svg" viewBox="0 0 70 70">
-          <circle class="skill-ring-bg" cx="35" cy="35" r="31"></circle>
-          <circle class="skill-ring-fg" id="skill-ring-0" cx="35" cy="35" r="31" stroke-dasharray="194.8" stroke-dashoffset="0"></circle>
+        <svg class="skill-ring-svg" viewBox="0 0 60 60">
+          <circle class="skill-ring-bg" cx="30" cy="30" r="26"></circle>
+          <circle class="skill-ring-fg" id="skill-ring-0" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="0"></circle>
         </svg>
         <span class="skill-icon" id="skill-icon-0">🔥</span>
         <div class="skill-cd-mask hidden" id="skill-cd-0">4.0</div>
@@ -1121,78 +1009,62 @@
         <div class="skill-cd-mask hidden" id="skill-cd-3">7.0</div>
         <span class="skill-lv-tag" id="skill-lv-3">LV.1</span>
       </button>
+
     </div>
 
-    <!-- 竖屏提示切换横屏条 -->
-    <div id="portrait-tip">
-      <span id="portrait-tip-text">📱 横屏游玩视野更佳</span>
-      <button id="portrait-fs-btn">一键横屏</button>
-    </div>
-
-    <!-- 主菜单遮罩 -->
+    <!-- 主菜单遮罩（竖屏一屏免滚动 · 开始按钮置顶 · 仅关卡栏可滑动） -->
     <div class="overlay active" id="start-overlay">
       <div class="panel">
         <div class="panel-topbar">
-          <span style="font-size:11px;font-weight:800;color:#7dd3fc;">NEON SURVIVOR v5.0</span>
+          <span style="font-size:10px;font-weight:800;color:#7dd3fc;">v5.2</span>
           <div class="top-action-group">
-            <button class="mini-pill-btn export-btn" id="menu-export-btn" title="Download index.html">⬇ 导出</button>
             <button class="mini-pill-btn" id="menu-difficulty-btn" title="Difficulty">普通</button>
-            <button class="mini-pill-btn" id="menu-music-btn" title="Music">🎵</button>
-            <button class="mini-pill-btn" id="menu-fs-btn">⛶ 横屏</button>
             <button class="mini-pill-btn" id="menu-lang-btn">🌐 EN</button>
+            <button class="mini-pill-btn export-btn" id="menu-export-btn" title="Download index.html">⬇ 导出</button>
           </div>
         </div>
 
-        <div class="menu-landscape-body">
-          <div class="menu-col-left">
-            <div>
-              <div class="game-title" id="menu-title">霓虹幸存者：无尽突围</div>
-              <div class="game-subtitle" id="menu-subtitle">25关硬核闯关 · 无尽清场模式 · 手动战术技</div>
+        <div class="game-title" id="menu-title">霓虹幸存者：无尽突围</div>
+        <div class="game-subtitle" id="menu-subtitle">竖屏单手爽玩 · 25关硬核闯关 · 无尽清场</div>
 
-              <div class="menu-stats-row">
-                <div class="stat-box">
-                  <div class="k" id="stat-k-stage">已解锁关卡</div>
-                  <div class="v" id="menu-best-stage">1 / 25</div>
-                </div>
-                <div class="stat-box">
-                  <div class="k" id="stat-k-wave">无尽最高波次</div>
-                  <div class="v" id="menu-best-wave">0</div>
-                </div>
-                <div class="stat-box">
-                  <div class="k" id="stat-k-score">历史最高分</div>
-                  <div class="v" id="menu-best-score">0</div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="control-hint-mini" id="menu-control-hint">
-                WASD／方向键或左手摇杆移动 · 空格／Shift／⇢ 冲刺 · J K L U 释放技能<br/>
-                点按锁敌，拖动瞄准，拖远或按 Esc 取消 · 击败 Boss 可解锁开局战术技
-              </div>
-
-              <div class="btn-row" style="margin-bottom:8px;">
-                <button class="neon-btn btn-primary" id="btn-start-stage">🚀 开始第 1 关</button>
-              </div>
-              <div class="btn-row">
-                <button class="neon-btn btn-endless" id="btn-start-endless">♾️ 无尽突围模式</button>
-                <button class="neon-btn btn-reset-save hidden" id="btn-reset-endless">🔄 新开</button>
-              </div>
-            </div>
+        <div class="menu-stats-row">
+          <div class="stat-box">
+            <div class="k" id="stat-k-stage">已解锁关卡</div>
+            <div class="v" id="menu-best-stage">1 / 25</div>
           </div>
-
-          <div class="menu-col-right">
-            <div class="section-label">
-              <span id="stage-select-title">选择关卡（共 25 关 · 5 大章节）</span>
-              <span id="stage-chapter-tag" style="color:#f472b6;">第一章 · 霓虹前哨</span>
-            </div>
-            <div class="stage-grid-wrap">
-              <div class="stage-grid" id="stage-grid"></div>
-            </div>
-            <div class="stage-info-bar" id="stage-info-bar">
-              第 1 关 · 霓虹前哨：生存 45 秒并击退敌潮。
-            </div>
+          <div class="stat-box">
+            <div class="k" id="stat-k-wave">无尽最高波次</div>
+            <div class="v" id="menu-best-wave">0</div>
           </div>
+          <div class="stat-box">
+            <div class="k" id="stat-k-score">历史最高分</div>
+            <div class="v" id="menu-best-score">0</div>
+          </div>
+        </div>
+
+        <!-- 核心开始按钮置于中上部，进游戏一眼可见 -->
+        <div class="btn-row" style="margin-bottom:7px;">
+          <button class="neon-btn btn-primary" id="btn-start-stage">🚀 开始第 1 关</button>
+        </div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="neon-btn btn-endless" id="btn-start-endless">♾️ 无尽突围模式</button>
+          <button class="neon-btn btn-reset-save hidden" id="btn-reset-endless">🔄 新开</button>
+        </div>
+
+        <div class="stage-info-bar" id="stage-info-bar">
+          第 1 关 · 霓虹前哨：生存 45 秒并击退敌潮。
+        </div>
+
+        <div class="section-label">
+          <span id="stage-select-title">选择关卡（共 25 关 · 可下滑）</span>
+          <span id="stage-chapter-tag" style="color:#f472b6;">第一章 · 霓虹前哨</span>
+        </div>
+        <div class="stage-grid-wrap">
+          <div class="stage-grid" id="stage-grid"></div>
+        </div>
+
+        <div class="control-hint-mini" id="menu-control-hint">
+          单指拖动走位 · 底部横排技能点按锁敌 / 长按子弹时间瞄准
         </div>
       </div>
     </div>
@@ -1263,7 +1135,7 @@
       const META_KEY = 'neon_survivor_meta_v4';
       const ENDLESS_RUN_KEY = 'neon_survivor_endless_save_v4';
       const MUTE_KEY = 'neon_survivor_muted_v4';
-      const MUSIC_KEY = 'neon_survivor_music_muted_v5';
+      const AUTO_SKILL_KEY = 'neon_survivor_auto_skill_v5';
 
       let currentLang = 'zh';
       try {
@@ -1272,10 +1144,10 @@
       } catch (e) {}
 
       let isMuted = false;
-      let isMusicMuted = false;
+      let isAutoSkill = false;
       try {
         isMuted = localStorage.getItem(MUTE_KEY) === '1';
-        isMusicMuted = localStorage.getItem(MUSIC_KEY) === '1';
+        isAutoSkill = localStorage.getItem(AUTO_SKILL_KEY) === '1';
       } catch (e) {}
 
       function L(zh, en) {
@@ -1363,79 +1235,291 @@
         };
       }
 
-      // 轻量级 Web Audio 合成音效引擎（零外部资源依赖，支持静音持久化）
+      // =========================================
+      // 1.1 定制化 Web Audio 战斗音效系统（零外部依赖 · 无 BGM · 并发防爆音节流）
+      // =========================================
       const sfx = (() => {
         let actx = null;
+        let masterGain = null;
+        let noiseBuffer = null;
+        const lastPlayTime = new Map();
+
         function ensure() {
           if (!actx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) actx = new Ctx();
+            if (Ctx) {
+              actx = new Ctx();
+              const comp = actx.createDynamicsCompressor();
+              comp.threshold.setValueAtTime(-16, actx.currentTime);
+              comp.knee.setValueAtTime(18, actx.currentTime);
+              comp.ratio.setValueAtTime(8, actx.currentTime);
+              comp.attack.setValueAtTime(0.003, actx.currentTime);
+              comp.release.setValueAtTime(0.12, actx.currentTime);
+
+              masterGain = actx.createGain();
+              masterGain.gain.setValueAtTime(0.75, actx.currentTime);
+              comp.connect(masterGain);
+              masterGain.connect(actx.destination);
+              actx._limiter = comp;
+
+              // 预生成白噪声缓冲用于雷电爆裂、爆炸、空气撕裂声
+              const sr = actx.sampleRate;
+              noiseBuffer = actx.createBuffer(1, sr * 0.6, sr);
+              const data = noiseBuffer.getChannelData(0);
+              for (let i = 0; i < data.length; i++) {
+                data[i] = Math.random() * 2 - 1;
+              }
+            }
           }
-          if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+          if (actx && actx.state === 'suspended') {
+            actx.resume().catch(() => {});
+          }
           return actx;
         }
-        function tone(freq, endFreq, dur, type = 'sine', gainVal = 0.06) {
+
+        function canTrigger(tag, minGapMs = 35) {
+          if (isMuted) return false;
+          const now = performance.now();
+          const prev = lastPlayTime.get(tag) || 0;
+          if (now - prev < minGapMs) return false;
+          lastPlayTime.set(tag, now);
+          return true;
+        }
+
+        function dest(c) {
+          return c._limiter || c.destination;
+        }
+
+        function oscTone(f1, f2, dur, type = 'sine', vol = 0.06, delay = 0) {
           if (isMuted) return;
           try {
             const c = ensure();
             if (!c) return;
-            const now = c.currentTime;
+            const t0 = c.currentTime + delay;
             const osc = c.createOscillator();
             const g = c.createGain();
             osc.type = type;
-            osc.frequency.setValueAtTime(freq, now);
-            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
-            g.gain.setValueAtTime(gainVal, now);
-            g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+            osc.frequency.setValueAtTime(Math.max(20, f1), t0);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.012, dur * 0.25));
+            g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
             osc.connect(g);
-            g.connect(c.destination);
-            osc.start(now);
-            osc.stop(now + dur);
+            g.connect(dest(c));
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.01);
           } catch (e) {}
         }
-        let musicTimer = null;
-        let musicStep = 0;
-        function musicTick() {
-          if (isMuted || isMusicMuted || gameState !== 'PLAYING') return;
+
+        function noiseBurst(dur, filterType = 'bandpass', freq1 = 1200, freq2 = 300, vol = 0.07, delay = 0) {
+          if (isMuted) return;
           try {
             const c = ensure();
-            if (!c) return;
-            const bossActive = enemies.some(e => e.isBoss);
-            const scale = bossActive ? [110, 130.81, 146.83, 164.81, 196, 164.81, 146.83, 130.81] : [110, 138.59, 164.81, 220, 164.81, 138.59, 123.47, 146.83];
-            const osc = c.createOscillator();
+            if (!c || !noiseBuffer) return;
+            const t0 = c.currentTime + delay;
+            const src = c.createBufferSource();
+            src.buffer = noiseBuffer;
+            const filter = c.createBiquadFilter();
+            filter.type = filterType;
+            filter.frequency.setValueAtTime(Math.max(40, freq1), t0);
+            filter.frequency.exponentialRampToValueAtTime(Math.max(40, freq2), t0 + dur);
             const g = c.createGain();
-            const now = c.currentTime;
-            osc.type = musicStep % 4 === 0 ? 'sawtooth' : 'triangle';
-            osc.frequency.setValueAtTime(scale[musicStep % scale.length], now);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.exponentialRampToValueAtTime(bossActive ? 0.018 : 0.012, now + 0.025);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-            osc.connect(g); g.connect(c.destination);
-            osc.start(now); osc.stop(now + 0.28);
-            musicStep++;
+            g.gain.setValueAtTime(vol, t0);
+            g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
+            src.connect(filter);
+            filter.connect(g);
+            g.connect(dest(c));
+            src.start(t0);
+            src.stop(t0 + dur + 0.01);
           } catch (e) {}
         }
+
         return {
-          init: () => { ensure(); if (!musicTimer) musicTimer = setInterval(musicTick, 320); },
-          shoot: () => tone(520, 210, 0.055, 'triangle', 0.03),
-          hit: () => tone(240, 90, 0.05, 'square', 0.025),
-          hurt: () => tone(180, 65, 0.16, 'sawtooth', 0.08),
-          xp: () => tone(660, 980, 0.06, 'sine', 0.035),
-          heal: () => tone(440, 880, 0.18, 'sine', 0.06),
+          init: () => { ensure(); },
+
+          // 1) 主武器与冲刺音效
+          shoot: () => {
+            if (!canTrigger('pulse_shoot', 42)) return;
+            const jitter = 0.94 + Math.random() * 0.13;
+            oscTone(760 * jitter, 250 * jitter, 0.052, 'triangle', 0.032);
+            oscTone(1320 * jitter, 420 * jitter, 0.032, 'sine', 0.016);
+          },
+          dash: () => {
+            if (!canTrigger('dash', 90)) return;
+            noiseBurst(0.16, 'bandpass', 2400, 480, 0.085);
+            oscTone(320, 780, 0.12, 'sine', 0.045);
+          },
+
+          // 2) 12种主动战术技差异化释放与引爆音效
+          castSkill: (skillId) => {
+            if (!canTrigger(`cast_${skillId}`, 55)) return;
+            switch (skillId) {
+              case 'act_volley':
+                oscTone(190, 520, 0.16, 'sawtooth', 0.055);
+                oscTone(95, 160, 0.18, 'sine', 0.07);
+                break;
+              case 'act_orbit':
+                oscTone(640, 980, 0.18, 'sawtooth', 0.04);
+                oscTone(1280, 1460, 0.22, 'sine', 0.03);
+                break;
+              case 'act_lightning':
+                oscTone(1150, 420, 0.11, 'square', 0.04);
+                noiseBurst(0.11, 'highpass', 2600, 1400, 0.05);
+                break;
+              case 'act_nova':
+                oscTone(340, 620, 0.14, 'triangle', 0.055);
+                break;
+              case 'act_missile':
+                noiseBurst(0.22, 'bandpass', 1800, 550, 0.065);
+                oscTone(440, 260, 0.18, 'sawtooth', 0.04);
+                break;
+              case 'act_laser':
+                oscTone(480, 1580, 0.22, 'sawtooth', 0.05);
+                oscTone(960, 2200, 0.20, 'sine', 0.035);
+                break;
+              case 'act_boomerang':
+                oscTone(520, 880, 0.11, 'triangle', 0.05);
+                oscTone(880, 460, 0.12, 'triangle', 0.04, 0.08);
+                break;
+              case 'act_singularity':
+                oscTone(180, 58, 0.28, 'sine', 0.08);
+                oscTone(310, 110, 0.24, 'triangle', 0.04);
+                break;
+              case 'act_orbital':
+                oscTone(980, 1680, 0.26, 'sine', 0.05);
+                oscTone(490, 840, 0.26, 'triangle', 0.04);
+                break;
+              case 'act_ice':
+                oscTone(1450, 920, 0.12, 'sine', 0.045);
+                oscTone(1980, 1320, 0.10, 'triangle', 0.03, 0.04);
+                break;
+              case 'act_chrono_field':
+                oscTone(420, 680, 0.10, 'triangle', 0.045);
+                oscTone(560, 840, 0.10, 'triangle', 0.04, 0.06);
+                break;
+              case 'act_aegis_pulse':
+                oscTone(523.25, 783.99, 0.18, 'sine', 0.055);
+                oscTone(1046.5, 1318.5, 0.20, 'triangle', 0.035, 0.04);
+                break;
+              default:
+                oscTone(420, 680, 0.12, 'triangle', 0.045);
+            }
+          },
+          detonateSkill: (skillId) => {
+            if (!canTrigger(`det_${skillId}`, 45)) return;
+            switch (skillId) {
+              case 'act_volley':
+              case 'act_chrono_sub':
+                noiseBurst(0.24, 'lowpass', 950, 120, 0.09);
+                oscTone(145, 36, 0.24, 'sawtooth', 0.08);
+                break;
+              case 'act_orbit':
+                oscTone(880, 1320, 0.16, 'sawtooth', 0.045);
+                oscTone(1760, 1180, 0.18, 'sine', 0.03);
+                break;
+              case 'act_lightning':
+                noiseBurst(0.20, 'bandpass', 3200, 650, 0.085);
+                oscTone(980, 160, 0.16, 'sawtooth', 0.065);
+                break;
+              case 'act_nova':
+                oscTone(260, 48, 0.30, 'sine', 0.095);
+                noiseBurst(0.18, 'lowpass', 780, 140, 0.06);
+                break;
+              case 'act_laser':
+                oscTone(1680, 290, 0.26, 'sawtooth', 0.075);
+                oscTone(2400, 520, 0.22, 'square', 0.035);
+                break;
+              case 'act_singularity':
+                oscTone(140, 42, 0.38, 'sawtooth', 0.085);
+                oscTone(280, 75, 0.35, 'sine', 0.07);
+                break;
+              case 'act_orbital':
+                noiseBurst(0.36, 'lowpass', 1200, 90, 0.11);
+                oscTone(220, 34, 0.38, 'sawtooth', 0.10);
+                oscTone(110, 28, 0.42, 'sine', 0.09);
+                break;
+              case 'act_ice':
+                noiseBurst(0.16, 'highpass', 3400, 1800, 0.065);
+                oscTone(2100, 980, 0.14, 'triangle', 0.05);
+                oscTone(1640, 760, 0.14, 'sine', 0.04, 0.03);
+                break;
+              case 'act_aegis_pulse':
+                oscTone(587.33, 880, 0.22, 'sine', 0.07);
+                oscTone(880, 1174.66, 0.24, 'triangle', 0.05, 0.05);
+                break;
+              default:
+                noiseBurst(0.20, 'lowpass', 900, 140, 0.07);
+            }
+          },
+          vortex: () => {
+            if (!canTrigger('vortex', 70)) return;
+            oscTone(180, 420, 0.26, 'sine', 0.065);
+          },
+          missileBoom: () => {
+            if (!canTrigger('missile_boom', 45)) return;
+            noiseBurst(0.22, 'lowpass', 1100, 130, 0.085);
+            oscTone(165, 38, 0.22, 'sawtooth', 0.075);
+          },
+
+          // 3) 差异化受击、冰晶、重甲破防、击杀与连杀音阶反馈
+          hit: (kind = 'normal') => {
+            if (kind === 'ice') {
+              if (!canTrigger('hit_ice', 42)) return;
+              const j = 0.95 + Math.random() * 0.12;
+              oscTone(1850 * j, 1280 * j, 0.055, 'sine', 0.032);
+            } else if (kind === 'heavy') {
+              if (!canTrigger('hit_heavy', 48)) return;
+              oscTone(155, 58, 0.085, 'triangle', 0.055);
+              noiseBurst(0.05, 'lowpass', 620, 180, 0.04);
+            } else {
+              if (!canTrigger('hit_norm', 35)) return;
+              const j = 0.92 + Math.random() * 0.16;
+              oscTone(310 * j, 120 * j, 0.045, 'square', 0.024);
+            }
+          },
+          kill: (combo = 1) => {
+            if (canTrigger('enemy_kill', 45)) {
+              noiseBurst(0.08, 'bandpass', 1400, 320, 0.045);
+              oscTone(260, 85, 0.08, 'triangle', 0.04);
+            }
+            if (combo >= 5 && combo % 5 === 0 && canTrigger('combo_step', 120)) {
+              const step = Math.min(12, Math.floor(combo / 5));
+              const pitch = 523.25 * Math.pow(1.06, step);
+              oscTone(pitch, pitch * 1.25, 0.11, 'sine', 0.045);
+            }
+          },
+          bossKill: () => {
+            noiseBurst(0.45, 'lowpass', 1400, 80, 0.12);
+            oscTone(196, 49, 0.42, 'sawtooth', 0.09);
+            oscTone(523.25, 659.25, 0.16, 'triangle', 0.07, 0.06);
+            oscTone(659.25, 783.99, 0.18, 'triangle', 0.07, 0.18);
+            oscTone(783.99, 1046.5, 0.32, 'triangle', 0.085, 0.30);
+          },
+          hurt: () => {
+            if (!canTrigger('player_hurt', 140)) return;
+            oscTone(190, 55, 0.20, 'sawtooth', 0.095);
+            oscTone(130, 42, 0.22, 'square', 0.06);
+            noiseBurst(0.14, 'lowpass', 600, 120, 0.07);
+          },
+          xp: () => {
+            if (!canTrigger('xp_pickup', 36)) return;
+            const j = 0.96 + Math.random() * 0.10;
+            oscTone(720 * j, 1080 * j, 0.055, 'sine', 0.032);
+          },
+          heal: () => {
+            oscTone(440, 659.25, 0.12, 'sine', 0.055);
+            oscTone(659.25, 880, 0.16, 'sine', 0.06, 0.08);
+          },
           levelUp: () => {
-            tone(440, 660, 0.12, 'triangle', 0.07);
-            setTimeout(() => tone(660, 990, 0.18, 'triangle', 0.07), 90);
+            oscTone(440, 554.37, 0.11, 'triangle', 0.065);
+            oscTone(554.37, 659.25, 0.11, 'triangle', 0.065, 0.08);
+            oscTone(659.25, 880, 0.20, 'triangle', 0.075, 0.16);
           },
           win: () => {
-            tone(523, 659, 0.14, 'triangle', 0.07);
-            setTimeout(() => tone(659, 1046, 0.25, 'triangle', 0.08), 110);
-          },
-          lightning: () => tone(880, 180, 0.14, 'sawtooth', 0.05),
-          missileBoom: () => tone(150, 38, 0.22, 'sawtooth', 0.075),
-          vortex: () => tone(220, 420, 0.28, 'sine', 0.06),
-          orbitalBoom: () => tone(280, 42, 0.34, 'sawtooth', 0.09),
-          throwPod: () => tone(360, 620, 0.11, 'triangle', 0.045),
-          lockOn: () => tone(860, 1280, 0.13, 'square', 0.035)
+            oscTone(523.25, 659.25, 0.14, 'triangle', 0.07);
+            oscTone(659.25, 783.99, 0.14, 'triangle', 0.07, 0.10);
+            oscTone(783.99, 1046.5, 0.28, 'triangle', 0.085, 0.20);
+          }
         };
       })();
 
@@ -1651,7 +1735,6 @@
         }
       ];
 
-      // 除基础脉冲机炮（全自动）与5项被动外，其余技能全部进入手动主动技池
       const UPGRADE_CATALOG = [
         { id: 'pulse', type: 'weapon', name: '脉冲机炮（自动）', nameEn: 'Pulse Cannon (Auto)', icon: '🔫', color: '#00f0ff', maxLv: 6, desc: '全自动向最近敌群发射高速穿透能量弹', descEn: 'Auto-fires high-velocity piercing energy rounds at nearby foes.', lvDesc: ['基础高频能量弹', '双联脉冲弹', '穿透+1 射速提升', '三向扇形齐射', '穿透+2 伤害暴涨', '【满级】五连发加特林'], lvDescEn: ['Rapid energy shots.', 'Twin parallel rounds.', 'Piercing +1 & faster fire.', 'Tri-volley spread.', 'Piercing +2 & heavy DMG.', '[MAX] Penta-Gatling.'] },
         { id: 'dmg', type: 'passive', name: '高能核心', nameEn: 'Power Core', icon: '💥', color: '#fb923c', maxLv: 5, desc: '增幅基础普攻与所有手动技能伤害', descEn: 'Boosts basic attack & all manual skill damage.', lvDesc: ['全局伤害 +20%', '全局伤害 +40%', '全局伤害 +65%', '全局伤害 +90%', '【满级】全局伤害 +125%'], lvDescEn: ['Damage +20%', 'Damage +40%', 'Damage +65%', 'Damage +90%', '[MAX] Damage +125%'] },
@@ -1702,8 +1785,9 @@
       const elTimer = document.getElementById('hud-timer');
       const elKills = document.getElementById('hud-kills');
       const elScore = document.getElementById('hud-score');
+      const elAutoBtn = document.getElementById('hud-auto-btn');
       const elMuteBtn = document.getElementById('hud-mute-btn');
-      const elDashBtn = document.getElementById('hud-dash-btn');
+      const elSkillDock = document.getElementById('skill-dock');
       const elBossWrap = document.getElementById('boss-hp-wrap');
       const elBossName = document.getElementById('boss-name');
       const elBossFill = document.getElementById('boss-hp-fill');
@@ -1732,16 +1816,15 @@
         icon: document.getElementById(`skill-icon-${idx}`),
         cdMask: document.getElementById(`skill-cd-${idx}`),
         lvTag: document.getElementById(`skill-lv-${idx}`),
-        circumference: idx === 0 ? 194.8 : 163.4
+        circumference: 163.4
       }));
 
       // =========================================
-      // 3. 游戏核心状态
+      // 3. 竖屏核心视口与游戏状态
       // =========================================
       let viewW = window.innerWidth;
       let viewH = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let forceLandscape = false;
       let camZoom = 1;
       let worldViewW = viewW;
       let worldViewH = viewH;
@@ -1758,7 +1841,7 @@
       let bannerTimer = 0;
 
       let player = null;
-      let equippedSkills = []; // [{ id, cd }] 最多4个
+      let equippedSkills = []; // [{ id, cd, wasReady }] 最多4个
 
       function getTargetCameraPos() {
         if (!player) return { x: 0, y: 0 };
@@ -1771,50 +1854,14 @@
         return { x: tx, y: ty };
       }
 
-      // 将浏览器物理触控坐标转换为游戏逻辑坐标（兼容软件90°强制横屏）
-      function toGameCoords(clientX, clientY) {
-        if (!forceLandscape) return { x: clientX, y: clientY };
-        const physW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-        return {
-          x: clientY,
-          y: physW - clientX
-        };
-      }
-
       function resizeCanvas() {
-        const rawW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-        const rawH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        viewW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+        viewH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
 
-        // 若设备本身已原生旋转为横屏，自动关闭软件强制旋转，避免双重旋转
-        if (rawW > rawH && forceLandscape) {
-          forceLandscape = false;
-        }
-
-        gameWrap.classList.toggle('force-landscape', forceLandscape);
-
-        if (forceLandscape) {
-          gameWrap.style.width = `${rawH}px`;
-          gameWrap.style.height = `${rawW}px`;
-          viewW = rawH;
-          viewH = rawW;
-        } else {
-          gameWrap.style.width = '100%';
-          gameWrap.style.height = '100%';
-          viewW = rawW;
-          viewH = rawH;
-        }
-
-        const isLand = viewW > viewH;
-        gameWrap.classList.toggle('is-landscape', isLand);
-        gameWrap.classList.toggle('compact-height', isLand && viewH <= 460);
-
-        // 手机端自动拉远镜头扩大视野（电脑大屏保持 1.0 原比例不变）
-        const isMobileView = Math.min(viewW, viewH) < 620 || (navigator.maxTouchPoints > 0 && Math.max(viewW, viewH) < 1024);
-        if (isMobileView) {
-          const targetZoom = isLand
-            ? Math.min(viewW / 1140, viewH / 630)
-            : Math.min(viewW / 630, viewH / 980);
-          camZoom = clamp(targetZoom, 0.60, 0.78);
+        // 竖屏专属镜头缩放：窄屏手机端拉远视野（0.62 ~ 0.85），桌面高屏保持 1.0
+        const isNarrowOrTouch = viewW < 760 || (navigator.maxTouchPoints > 0 && viewW < 1024);
+        if (isNarrowOrTouch) {
+          camZoom = clamp(Math.min(viewW / 600, viewH / 980), 0.62, 0.85);
         } else {
           camZoom = 1;
         }
@@ -1831,26 +1878,9 @@
           camX = camTarget.x;
           camY = camTarget.y;
         }
-
-        const fsBtn = document.getElementById('menu-fs-btn');
-        if (fsBtn) {
-          fsBtn.textContent = forceLandscape
-            ? L('⛶ 退出横屏', '⛶ Exit')
-            : L('⛶ 横屏', '⛶ Full');
-        }
       }
 
-      function scheduleResize() {
-        resizeCanvas();
-        setTimeout(resizeCanvas, 100);
-        setTimeout(resizeCanvas, 280);
-      }
-
-      window.addEventListener('resize', scheduleResize);
-      window.addEventListener('orientationchange', scheduleResize);
-      if (screen.orientation && screen.orientation.addEventListener) {
-        screen.orientation.addEventListener('change', scheduleResize);
-      }
+      window.addEventListener('resize', resizeCanvas);
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', resizeCanvas);
       }
@@ -1892,11 +1922,14 @@
       let spawnTimer = 0.5;
       let healDropTimer = 14;
 
-      // 键盘与左手摇杆
+      // 键盘、全屏单指虚拟摇杆与双击冲刺
       const keys = { w: false, a: false, s: false, d: false, W: false, A: false, S: false, D: false, ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
-      const joystick = { active: false, pointerId: null, originX: 0, originY: 0, currX: 0, currY: 0, dx: 0, dy: 0, maxR: 52 };
+      const joystick = { active: false, pointerId: null, originX: 0, originY: 0, currX: 0, currY: 0, dx: 0, dy: 0, maxR: 54 };
+      let lastCanvasTapTime = 0;
+      let lastCanvasTapX = 0;
+      let lastCanvasTapY = 0;
 
-      // 右手技能瞄准控制器
+      // 底部技能栏长按拖动子弹时间瞄准控制器
       const skillAim = {
         active: false,
         slot: -1,
@@ -1905,8 +1938,9 @@
         btnCenterY: 0,
         stickX: 0,
         stickY: 0,
-        maxStickRadius: 56,
+        maxStickRadius: 58,
         isDragged: false,
+        hasLeftCenter: false,
         cancelled: false,
         worldTargetX: 0,
         worldTargetY: 0
@@ -1934,14 +1968,33 @@
         updateMuteUI();
       }
 
+      function updateAutoSkillUI() {
+        if (elAutoBtn) {
+          elAutoBtn.classList.toggle('auto-on', isAutoSkill);
+          elAutoBtn.classList.toggle('auto-off', !isAutoSkill);
+          elAutoBtn.title = isAutoSkill
+            ? L('全自动武器使用：已开启', 'Auto-Cast Skills: ON')
+            : L('全自动武器使用：已关闭', 'Auto-Cast Skills: OFF');
+        }
+      }
+
+      function toggleAutoSkill() {
+        isAutoSkill = !isAutoSkill;
+        try { localStorage.setItem(AUTO_SKILL_KEY, isAutoSkill ? '1' : '0'); } catch (e) {}
+        updateAutoSkillUI();
+        if (gameState === 'PLAYING') {
+          showBanner(
+            isAutoSkill
+              ? L('🤖 全自动武器使用：已开启', '🤖 Auto-Cast Skills: ON')
+              : L('✋ 全自动武器使用：已关闭（手动释放）', '✋ Auto-Cast Skills: OFF'),
+            1.6
+          );
+        }
+      }
+
       function exportGameHtml() {
         try {
           const docClone = document.documentElement.cloneNode(true);
-          const wrapClone = docClone.querySelector('#game-wrap');
-          if (wrapClone) {
-            wrapClone.classList.remove('force-landscape', 'is-landscape', 'compact-height');
-            wrapClone.removeAttribute('style');
-          }
           const startOv = docClone.querySelector('#start-overlay');
           if (startOv) startOv.classList.add('active');
           ['#levelup-overlay', '#pause-overlay', '#gameover-overlay'].forEach(sel => {
@@ -1972,24 +2025,17 @@
         document.getElementById('menu-export-btn').title = L('一键下载完整单文件 index.html', 'Download single-file index.html');
         document.getElementById('menu-lang-btn').textContent = currentLang === 'en' ? '🌐 中文' : '🌐 EN';
         document.getElementById('hud-lang-btn').textContent = currentLang === 'en' ? '中' : 'EN';
-        document.getElementById('menu-fs-btn').textContent = forceLandscape
-          ? L('⛶ 退出横屏', '⛶ Exit')
-          : L('⛶ 横屏', '⛶ Full');
-        document.getElementById('portrait-tip-text').textContent = L('📱 横屏游玩视野更佳', '📱 Landscape recommended');
-        document.getElementById('portrait-fs-btn').textContent = L('一键横屏', 'Landscape');
         document.getElementById('menu-title').textContent = L('霓虹幸存者：无尽突围', 'NEON SURVIVOR');
-        document.getElementById('menu-subtitle').textContent = L('25关硬核闯关 · 无尽清场模式 · 手动战术技', '25 Stages · Endless Clear Mode · Tactical Active Skills');
+        document.getElementById('menu-subtitle').textContent = L('竖屏单手爽玩 · 25关硬核闯关 · 无尽清场', 'Portrait One-Handed · 25 Stages · Endless Clear');
         document.getElementById('stat-k-stage').textContent = L('已解锁关卡', 'Stages Unlocked');
         document.getElementById('stat-k-wave').textContent = L('无尽最高波次', 'Best Endless Wave');
         document.getElementById('stat-k-score').textContent = L('历史最高分', 'High Score');
-        document.getElementById('stage-select-title').textContent = L('选择关卡（共 25 关 · 5 大章节）', 'Select Stage (25 Stages · 5 Chapters)');
-        document.getElementById('menu-control-hint').innerHTML = L(
-          'WASD／方向键或左手摇杆移动 · 空格／Shift／⇢ 冲刺 · J K L U 释放技能<br/>点按锁敌，拖动瞄准，拖远或按 Esc 取消 · 击败 Boss 可解锁开局战术技',
-          'WASD / arrows or left stick to move · Space / Shift / ⇢ to dash · J K L U for skills<br/>Tap to auto-aim, drag to aim, drag far or Esc to cancel · Boss kills unlock starting skills'
+        document.getElementById('stage-select-title').textContent = L('选择关卡（共 25 关 · 可下滑）', 'Select Stage (25 · Scroll)');
+        document.getElementById('menu-control-hint').textContent = L(
+          '单指拖动走位 · 底部横排技能点按锁敌 / 长按子弹时间瞄准',
+          'Drag to move · Tap bottom skills to auto-aim / Hold for Bullet-Time'
         );
         document.getElementById('menu-difficulty-btn').textContent = L(metaData.difficulty === 'hard' ? '困难' : '普通', metaData.difficulty === 'hard' ? 'HARD' : 'NORMAL');
-        document.getElementById('menu-music-btn').textContent = isMusicMuted ? '🔇' : '🎵';
-        document.getElementById('menu-music-btn').title = L(isMusicMuted ? '开启音乐' : '关闭音乐', isMusicMuted ? 'Music on' : 'Music off');
         document.getElementById('levelup-title').textContent = L('⚡ 核心升级', '⚡ CORE UPGRADE');
         document.getElementById('pause-title').textContent = L('⏸ 游戏已暂停', '⏸ PAUSED');
         document.getElementById('pause-sub').textContent = gameMode === 'endless'
@@ -2005,6 +2051,7 @@
         document.getElementById('btn-go-menu').textContent = L('🏠 主菜单', '🏠 Menu');
 
         updateMuteUI();
+        updateAutoSkillUI();
         renderMenu();
         if (player) {
           updateHUD();
@@ -2016,37 +2063,6 @@
         currentLang = currentLang === 'zh' ? 'en' : 'zh';
         try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
         applyLanguage();
-      }
-
-      async function requestLandscapeFullscreen() {
-        if (forceLandscape) {
-          forceLandscape = false;
-          try {
-            if (document.fullscreenElement && document.exitFullscreen) {
-              await document.exitFullscreen();
-            }
-          } catch (e) {}
-          scheduleResize();
-          return;
-        }
-
-        try {
-          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-            await document.documentElement.requestFullscreen();
-          }
-          if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock('landscape');
-          }
-        } catch (e) {}
-
-        setTimeout(() => {
-          const rawW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-          const rawH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-          if (rawH > rawW) {
-            forceLandscape = true;
-          }
-          resizeCanvas();
-        }, 180);
       }
 
       function renderMenu() {
@@ -2105,25 +2121,6 @@
       function resetRunStats() {
         comboCount = 0; comboTimer = 0; activeDamageSource = 'pulse';
         runStats = { damageTaken: 0, maxCombo: 0, damageBySkill: {}, combos: 0 };
-      }
-
-      function tryDash() {
-        if (gameState !== 'PLAYING' || !player || player.dashCd > 0 || player.dashTime > 0) return;
-        let dx = 0, dy = 0;
-        if (keys.w || keys.W || keys.ArrowUp) dy -= 1;
-        if (keys.s || keys.S || keys.ArrowDown) dy += 1;
-        if (keys.a || keys.A || keys.ArrowLeft) dx -= 1;
-        if (keys.d || keys.D || keys.ArrowRight) dx += 1;
-        if (joystick.active) { dx = joystick.dx; dy = joystick.dy; }
-        const mag = Math.hypot(dx, dy);
-        if (mag < 0.1) { dx = Math.cos(player.facingAngle); dy = Math.sin(player.facingAngle); }
-        else { dx /= mag; dy /= mag; }
-        player.dashDx = dx; player.dashDy = dy; player.dashTime = 0.17; player.dashCd = 2.4;
-        player.invulnTimer = Math.max(player.invulnTimer, 0.24);
-        spawnParticles(player.x, player.y, '#67e8f9', 12, 210);
-        sfx.lockOn();
-        if (navigator.vibrate) navigator.vibrate(18);
-        updateHUD();
       }
 
       function hurtPlayer(rawDamage) {
@@ -2367,7 +2364,6 @@
         gems = Array.isArray(snap.gems) ? snap.gems.map(g => ({ ...g })) : [];
         pickups = Array.isArray(snap.pickups) ? snap.pickups.map(pk => ({ ...pk })) : [];
 
-        // 恢复场上敌人，防止通过退出重进跳过清场或删除 Boss
         enemies = Array.isArray(snap.enemies)
           ? snap.enemies.map(e => ({
               x: clamp(e.x, 40, mapW - 40),
@@ -2411,7 +2407,6 @@
         chapterHazards = []; hazardTimer = 6;
         resetRunStats();
 
-        // 兼容旧存档：如果处于清场阶段但没有敌人记录，则回退为刷怪阶段防止白嫖跳波
         if (endlessWaveSpawningDone && enemies.length === 0) {
           endlessWaveSpawningDone = false;
           endlessWaveTimer = Math.max(8, snap.waveTimer || 12);
@@ -2516,13 +2511,20 @@
           if (e.isBoss) {
             metaData.bosses++;
             saveMeta();
-            sfx.win();
+            sfx.bossKill();
             elBossWrap.classList.add('hidden');
             showBanner(L('👑 首领已击破！', '👑 BOSS DEFEATED!'), 2.6);
           } else {
-            sfx.hit();
+            sfx.kill(comboCount);
           }
           return true;
+        }
+        if (e.isBoss || e.elite) {
+          sfx.hit('heavy');
+        } else if (e.chillTimer > 0) {
+          sfx.hit('ice');
+        } else {
+          sfx.hit('normal');
         }
         return false;
       }
@@ -2675,7 +2677,7 @@
         }
         e.attackTimer = Math.max(0.75, 2.35 - p * 0.28);
         e.bossAttack = null;
-        sfx.lockOn();
+        sfx.castSkill('act_laser');
       }
 
       function updateBoss(e, dt) {
@@ -2774,46 +2776,44 @@
         return { def, rank, cd, radius, entry, evolved };
       }
 
-      function findBestSkillTarget(maxRange, forAutoTap = false) {
+      // 竖屏单手友好智能锁敌：优先锁定高密集敌群与 Boss；全图有怪必锁敌，绝不空打正前方
+      function findBestSkillTarget(maxRange) {
         if (!player || enemies.length === 0) {
-          const fallbackDist = forAutoTap ? 130 : 160;
           return {
-            x: clamp(player.x + Math.cos(player.facingAngle) * fallbackDist, 40, mapW - 40),
-            y: clamp(player.y + Math.sin(player.facingAngle) * fallbackDist, 40, mapH - 40)
-          };
-        }
-        if (forAutoTap) {
-          const autoRange = maxRange * 0.72;
-          const near = findNearestEnemy(autoRange);
-          if (!near) {
-            return {
-              x: clamp(player.x + Math.cos(player.facingAngle) * Math.min(190, autoRange), 40, mapW - 40),
-              y: clamp(player.y + Math.sin(player.facingAngle) * Math.min(190, autoRange), 40, mapH - 40)
-            };
-          }
-          const scatterAng = Math.random() * Math.PI * 2;
-          const scatterDist = 38 + Math.random() * 44;
-          return {
-            x: clamp(near.x + Math.cos(scatterAng) * scatterDist, 40, mapW - 40),
-            y: clamp(near.y + Math.sin(scatterAng) * scatterDist, 40, mapH - 40)
+            x: clamp(player.x + Math.cos(player.facingAngle) * 165, 40, mapW - 40),
+            y: clamp(player.y + Math.sin(player.facingAngle) * 165, 40, mapH - 40)
           };
         }
 
         let best = null;
-        let bestScore = -999;
+        let bestScore = -Infinity;
+        const searchLimit = maxRange + 150;
         for (let i = 0; i < enemies.length; i++) {
           const e = enemies[i];
           const dist = Math.hypot(e.x - player.x, e.y - player.y);
-          if (dist > maxRange + 80) continue;
+          if (dist > searchLimit) continue;
           let sc = e.isBoss ? 12 : 1;
           for (let j = 0; j < enemies.length; j++) {
-            if ((enemies[j].x - e.x) ** 2 + (enemies[j].y - e.y) ** 2 < 110 * 110) sc++;
+            if ((enemies[j].x - e.x) ** 2 + (enemies[j].y - e.y) ** 2 < 115 * 115) sc++;
           }
-          sc -= dist * 0.004;
+          sc -= dist * 0.0035;
           if (sc > bestScore) { bestScore = sc; best = e; }
         }
-        if (!best) best = findNearestEnemy(maxRange + 180) || enemies[0];
-        return { x: clamp(best.x, 40, mapW - 40), y: clamp(best.y, 40, mapH - 40) };
+
+        if (best) {
+          return { x: clamp(best.x, 40, mapW - 40), y: clamp(best.y, 40, mapH - 40) };
+        }
+
+        // 若所有敌人均超出常规射程，则锁定全图最近敌人并向其方向最大射程投放
+        const nearest = findNearestEnemy(Infinity) || enemies[0];
+        const dx = nearest.x - player.x;
+        const dy = nearest.y - player.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const castDist = Math.min(dist, maxRange);
+        return {
+          x: clamp(player.x + (dx / dist) * castDist, 40, mapW - 40),
+          y: clamp(player.y + (dy / dist) * castDist, 40, mapH - 40)
+        };
       }
 
       function executeActiveSkill(slot, targetX, targetY, isManual = false) {
@@ -2828,15 +2828,16 @@
         const dist = Math.hypot(tx - player.x, ty - player.y);
         player.facingAngle = Math.atan2(ty - player.y, tx - player.x);
 
-        const delayMult = isManual ? 0.88 : 1.08;
-        const throwDur = clamp(0.28 + dist / 860, 0.30, 0.56) * delayMult;
+        const delayMult = isManual ? 0.85 : 0.98;
+        const throwDur = clamp(0.26 + dist / 880, 0.28, 0.52) * delayMult;
+        sfx.castSkill(def.id);
 
         if (def.id === 'act_volley') {
           const dmg = 65 + rank * 28;
           const volleyCount = Math.min(9, 2 + rank + (stats.evolved ? 2 : 0));
           const baseAng = Math.atan2(ty - player.y, tx - player.x);
           for (let i = 0; i < volleyCount; i++) {
-            const ang = baseAng + (i - (volleyCount - 1) / 2) * (isManual ? 0.12 : 0.17);
+            const ang = baseAng + (i - (volleyCount - 1) / 2) * (isManual ? 0.12 : 0.15);
             bullets.push({
               x: player.x + Math.cos(ang) * 16,
               y: player.y + Math.sin(ang) * 16,
@@ -2855,7 +2856,6 @@
             sx: player.x, sy: player.y, tx, ty, t: 0, dur: throwDur,
             arcHeight: 36 + dist * 0.1, trail: []
           });
-          sfx.throwPod();
 
         } else if (def.id === 'act_orbit' || def.id === 'act_nova' || def.id === 'act_singularity' || def.id === 'act_ice' || def.id === 'act_aegis_pulse') {
           pendingSkills.push({
@@ -2863,7 +2863,6 @@
             sx: player.x, sy: player.y, tx, ty, t: 0, dur: throwDur,
             arcHeight: 48 + dist * 0.12, trail: []
           });
-          sfx.throwPod();
 
         } else if (def.id === 'act_chrono_field') {
           const subBombs = 3 + rank;
@@ -2880,21 +2879,18 @@
               arcHeight: 54 + bDist * 0.13, trail: []
             });
           }
-          sfx.throwPod();
 
         } else if (def.id === 'act_lightning') {
           pendingSkills.push({
             kind: 'lock', skillId: def.id, rank, radius, color: def.color,
-            tx, ty, t: 0, dur: 0.48 * delayMult
+            tx, ty, t: 0, dur: 0.44 * delayMult
           });
-          sfx.lockOn();
 
         } else if (def.id === 'act_orbital') {
           pendingSkills.push({
             kind: 'lock', skillId: def.id, rank, radius, color: def.color,
-            tx, ty, t: 0, dur: 0.66 * delayMult
+            tx, ty, t: 0, dur: 0.62 * delayMult
           });
-          sfx.lockOn();
 
         } else if (def.id === 'act_laser') {
           const baseAng = Math.atan2(ty - player.y, tx - player.x);
@@ -2902,9 +2898,8 @@
           const len = 560 + rank * 24;
           pendingSkills.push({
             kind: 'laser_charge', skillId: def.id, rank, radius, color: def.color,
-            angle: baseAng, beams, len, t: 0, dur: 0.36 * delayMult
+            angle: baseAng, beams, len, t: 0, dur: 0.32 * delayMult
           });
-          sfx.lockOn();
 
         } else if (def.id === 'act_missile') {
           const cnt = Math.min(10, 2 + rank + (stats.evolved ? 2 : 0));
@@ -2912,7 +2907,7 @@
           const blastR = 64 + rank * 10;
           const baseAng = Math.atan2(ty - player.y, tx - player.x);
           const missileSpeed = 450;
-          const spreadStep = isManual ? 0.20 : 0.30;
+          const spreadStep = isManual ? 0.20 : 0.26;
           for (let i = 0; i < cnt; i++) {
             const ang = baseAng + (i - (cnt - 1) / 2) * spreadStep;
             bullets.push({
@@ -2923,13 +2918,12 @@
               trail: [], hitSet: new Set(), life: 2.4, color: '#fb923c', source: def.id
             });
           }
-          sfx.shoot();
           spawnFloatText(player.x, player.y - 24, L('蜂群齐射！', 'MISSILE SALVO!'), def.color, 13);
 
         } else if (def.id === 'act_boomerang') {
           const cnt = Math.min(7, 1 + rank + (stats.evolved ? 1 : 0));
           const baseAng = Math.atan2(ty - player.y, tx - player.x);
-          const spreadStep = isManual ? 0.22 : 0.32;
+          const spreadStep = isManual ? 0.22 : 0.28;
           for (let i = 0; i < cnt; i++) {
             const ang = baseAng + (i - (cnt - 1) / 2) * spreadStep;
             boomerangs.push({
@@ -2940,7 +2934,6 @@
               returning: false, life: 1.75, spin: 0, hitCooldown: new Map()
             });
           }
-          sfx.shoot();
           spawnFloatText(player.x, player.y - 24, L('磁暴飞刃！', 'BOOMERANG!'), def.color, 13);
         }
 
@@ -2950,13 +2943,13 @@
       function detonatePendingSkill(p) {
         const { skillId, rank, radius, color, tx, ty } = p;
         activeDamageSource = skillId;
+        sfx.detonateSkill(skillId);
 
         if (skillId === 'act_volley') {
           const dmg = 65 + rank * 28;
           shockwaves.push({ x: tx, y: ty, radius: 14, maxRadius: radius, life: 0.34, maxLife: 0.34, color });
           spawnParticles(tx, ty, color, 18, 230);
           screenShake = Math.max(screenShake, 6);
-          sfx.missileBoom();
           const rSq = radius * radius;
           for (let j = enemies.length - 1; j >= 0; j--) {
             const e = enemies[j];
@@ -2980,7 +2973,6 @@
           });
           shockwaves.push({ x: tx, y: ty, radius: 14, maxRadius: radius, life: 0.3, maxLife: 0.3, color });
           spawnParticles(tx, ty, color, 18, 200);
-          sfx.shoot();
           spawnFloatText(tx, ty - 18, L('等离子刃阵！', 'BLADE STORM!'), color, 14);
 
         } else if (skillId === 'act_lightning') {
@@ -2989,7 +2981,6 @@
           shockwaves.push({ x: tx, y: ty, radius: 14, maxRadius: radius, life: 0.28, maxLife: 0.28, color });
           spawnParticles(tx, ty, color, 20, 240);
           screenShake = Math.max(screenShake, 7);
-          sfx.lightning();
           const rSq = radius * radius;
           for (let j = enemies.length - 1; j >= 0; j--) {
             const e = enemies[j];
@@ -3029,7 +3020,6 @@
           }
           spawnParticles(tx, ty, color, 22, 260);
           screenShake = Math.max(screenShake, 8);
-          sfx.missileBoom();
           const rSq = radius * radius;
           for (let j = enemies.length - 1; j >= 0; j--) {
             const e = enemies[j];
@@ -3062,7 +3052,6 @@
             }
           }
           screenShake = Math.max(screenShake, 8);
-          sfx.orbitalBoom();
           spawnFloatText(player.x + Math.cos(p.angle) * 70, player.y + Math.sin(p.angle) * 70, L('光子死光！', 'PHOTON BEAM!'), color, 14);
 
         } else if (skillId === 'act_singularity') {
@@ -3072,7 +3061,6 @@
           shockwaves.push({ x: tx, y: ty, radius: radius, maxRadius: 16, life: 0.35, maxLife: 0.35, color });
           spawnParticles(tx, ty, color, 20, 200);
           screenShake = Math.max(screenShake, 7);
-          sfx.vortex();
           spawnFloatText(tx, ty - 18, L('奇点坍缩！', 'SINGULARITY!'), '#e879f9', 14);
 
         } else if (skillId === 'act_orbital') {
@@ -3083,7 +3071,6 @@
           shockwaves.push({ x: tx, y: ty, radius: 18, maxRadius: radius * 1.15, life: 0.38, maxLife: 0.38, color });
           spawnParticles(tx, ty, color, 26, 280);
           screenShake = Math.max(screenShake, 11);
-          sfx.orbitalBoom();
           const strikeRadius = radius * (singularityCombo ? 1.2 : 1);
           const rSq = strikeRadius * strikeRadius;
           for (let j = enemies.length - 1; j >= 0; j--) {
@@ -3100,7 +3087,6 @@
           shockwaves.push({ x: tx, y: ty, radius: 14, maxRadius: radius, life: 0.34, maxLife: 0.34, color });
           spawnParticles(tx, ty, color, 22, 230);
           screenShake = Math.max(screenShake, 6);
-          sfx.lightning();
           const rSq = radius * radius;
           for (let j = enemies.length - 1; j >= 0; j--) {
             const e = enemies[j];
@@ -3125,7 +3111,6 @@
           shockwaves.push({ x: tx, y: ty, radius: 10, maxRadius: radius, life: 0.3, maxLife: 0.3, color });
           spawnParticles(tx, ty, color, 12, 195);
           screenShake = Math.max(screenShake, 6);
-          sfx.missileBoom();
           const subRSq = radius * radius;
           for (let j = enemies.length - 1; j >= 0; j--) {
             const e = enemies[j];
@@ -3196,10 +3181,11 @@
           }
           ui.btn.classList.toggle('aiming', skillAim.active && skillAim.slot === i);
         }
+
       }
 
       // =========================================
-      // 8. 升级三选一系统（独立叠加超频 + 经验溢出连升）
+      // 8. 升级三选一系统（独立叠加超频 + 经验溢出连升 + 0.35s防误触）
       // =========================================
       let levelupLockUntil = 0;
 
@@ -3207,8 +3193,9 @@
         gameState = 'LEVELUP';
         levelupLockUntil = performance.now() + 350;
         sfx.levelUp();
-        joystick.active = false; joystick.dx = 0; joystick.dy = 0;
-        skillAim.active = false; skillAim.slot = -1; skillAim.pointerId = null;
+        joystick.active = false; joystick.pointerId = null; joystick.dx = 0; joystick.dy = 0;
+        skillAim.active = false; skillAim.isDragged = false; skillAim.slot = -1; skillAim.pointerId = null;
+        updateSkillUI();
 
         const ownedSkillCount = equippedSkills.length;
         const available = ALL_UPGRADABLE.filter(u => {
@@ -3357,7 +3344,6 @@
         updateHUD();
         saveEndlessProgress();
 
-        // 处理高额经验溢出：如果仍满足升级条件，立即连续触发下一次升级选卡
         if (player.xp >= player.nextXp) {
           player.xp -= player.nextXp;
           player.level++;
@@ -3407,9 +3393,6 @@
 
         elKills.textContent = comboCount >= 3 ? `☠ ${kills} · x${comboCount}` : `☠ ${kills}`;
         elScore.textContent = `★ ${score}`;
-        elDashBtn.textContent = player.dashCd > 0 ? player.dashCd.toFixed(1) : '⇢';
-        elDashBtn.title = L(player.dashCd > 0 ? `冲刺冷却 ${player.dashCd.toFixed(1)} 秒` : '冲刺（空格／Shift）', player.dashCd > 0 ? `Dash CD ${player.dashCd.toFixed(1)}s` : 'Dash (Space / Shift)');
-        elDashBtn.style.opacity = player.dashCd > 0 ? '0.62' : '1';
 
         if (gameMode === 'stage') {
           elStageTag.textContent = L(`第 ${STAGES[currentStageIdx].num} 关`, `STAGE ${STAGES[currentStageIdx].num}`);
@@ -3446,6 +3429,9 @@
       function togglePause() {
         if (gameState === 'PLAYING') {
           gameState = 'PAUSED';
+          joystick.active = false; joystick.pointerId = null; joystick.dx = 0; joystick.dy = 0;
+          skillAim.active = false; skillAim.isDragged = false; skillAim.slot = -1; skillAim.pointerId = null;
+          updateSkillUI();
           saveEndlessProgress();
           document.getElementById('pause-sub').textContent = gameMode === 'endless'
             ? L('无尽模式进度已自动保存', 'Endless run auto-saved')
@@ -3460,6 +3446,9 @@
 
       function endGame(victory) {
         gameState = 'GAMEOVER';
+        joystick.active = false; joystick.pointerId = null; joystick.dx = 0; joystick.dy = 0;
+        skillAim.active = false; skillAim.isDragged = false; skillAim.slot = -1; skillAim.pointerId = null;
+        updateSkillUI();
         if (gameMode === 'endless' && !victory) {
           clearEndlessRunSave();
         }
@@ -3509,19 +3498,22 @@
       }
 
       // =========================================
-      // 10. 主循环逻辑更新（自动武器 + 主动技能 + 敌人 + 清场推进）
+      // 10. 主循环逻辑更新（支持子弹时间精确瞄准）
       // =========================================
-      function update(dt) {
+      function update(rawDt) {
         if (gameState !== 'PLAYING' || !player) return;
+        // 长按技能拖动瞄准时触发子弹时间（0.28x 慢动作）
+        const dt = (skillAim.active && skillAim.isDragged) ? rawDt * 0.28 : rawDt;
+
         activeDamageSource = 'pulse';
-        hudTimer += dt;
+        hudTimer += rawDt;
 
         elapsedTime += dt;
         if (bannerTimer > 0) {
-          bannerTimer -= dt;
+          bannerTimer -= rawDt;
           if (bannerTimer <= 0) elEventBanner.classList.add('hidden');
         }
-        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - rawDt * 28);
         if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
 
         // 1) 移动输入
@@ -3532,17 +3524,10 @@
         if (keys.d || keys.D || keys.ArrowRight) mx += 1;
         if (joystick.active) { mx = joystick.dx; my = joystick.dy; }
 
-        player.dashCd = Math.max(0, player.dashCd - dt);
         comboTimer = Math.max(0, comboTimer - dt);
         if (comboTimer <= 0) comboCount = 0;
         const mag = Math.hypot(mx, my);
-        if (player.dashTime > 0) {
-          player.dashTime = Math.max(0, player.dashTime - dt);
-          player.x = clamp(player.x + player.dashDx * 790 * dt, player.radius + 8, mapW - player.radius - 8);
-          player.y = clamp(player.y + player.dashDy * 790 * dt, player.radius + 8, mapH - player.radius - 8);
-          player.facingAngle = Math.atan2(player.dashDy, player.dashDx);
-          if (Math.random() < 0.7) spawnParticles(player.x, player.y, '#38bdf8', 1, 45);
-        } else if (mag > 0.05) {
+        if (mag > 0.05) {
           const nx = mx / Math.max(1, mag);
           const ny = my / Math.max(1, mag);
           const speed = player.speed * chapterSpeedFactor();
@@ -3555,8 +3540,8 @@
 
         // 镜头跟随
         const camTarget = getTargetCameraPos();
-        camX += (camTarget.x - camX) * Math.min(1, dt * 10);
-        camY += (camTarget.y - camY) * Math.min(1, dt * 10);
+        camX += (camTarget.x - camX) * Math.min(1, rawDt * 10);
+        camY += (camTarget.y - camY) * Math.min(1, rawDt * 10);
 
         // 2) 关卡/无尽刷怪与清场推进逻辑
         if (gameMode === 'stage') {
@@ -3631,10 +3616,17 @@
           });
         }
 
-        // 3) 4个手动主动技能独立冷却更新
+        // 3) 4个手动主动技能独立冷却更新 + 全自动武器使用触发（手动子弹时间瞄准期间暂缓自动释放）
         for (let s = 0; s < equippedSkills.length; s++) {
           if (equippedSkills[s].cd > 0) {
             equippedSkills[s].cd = Math.max(0, equippedSkills[s].cd - dt);
+          }
+          if (isAutoSkill && equippedSkills[s].cd <= 0 && enemies.length > 0 && !skillAim.active) {
+            const stats = getSkillStats(s);
+            if (stats) {
+              const target = findBestSkillTarget(stats.def.maxRange);
+              executeActiveSkill(s, target.x, target.y, false);
+            }
           }
         }
 
@@ -3687,14 +3679,16 @@
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           activeDamageSource = b.source || 'pulse';
-          b.life -= dt;
-          if (b.life <= 0) { bullets.splice(i, 1); continue; }
+          if (!b.homing) {
+            b.life -= dt;
+            if (b.life <= 0) { bullets.splice(i, 1); continue; }
+          }
           if (b.homing) {
             const spd = b.speed || Math.max(420, Math.hypot(b.vx, b.vy));
             if (b.angle === undefined) b.angle = Math.atan2(b.vy, b.vx);
             if (!b.target || b.target.hp <= 0 || enemies.indexOf(b.target) === -1) {
               let bestTgt = null;
-              let bestSq = 680 * 680;
+              let bestSq = Infinity;
               for (let k = 0; k < enemies.length; k++) {
                 const cand = enemies[k];
                 if (cand.hp <= 0) continue;
@@ -3807,7 +3801,7 @@
               if (dSq <= hitRSq) {
                 const d = Math.max(1, Math.sqrt(dSq));
                 activeDamageSource = 'act_orbit';
-              if (damageEnemy(e, bs.dps * 0.18, (dx / d) * 14, (dy / d) * 14, bs.color)) {
+                if (damageEnemy(e, bs.dps * 0.18, (dx / d) * 14, (dy / d) * 14, bs.color)) {
                   enemies.splice(j, 1);
                 }
               }
@@ -3972,7 +3966,7 @@
       }
 
       // =========================================
-      // 11. 渲染引擎（经典高燃赛博几何模型 + 光效 + 摇杆 + 小地图）
+      // 11. 渲染引擎（赛博几何模型 + 光效 + 全屏单指摇杆 + 子弹时间瞄准准星）
       // =========================================
       function drawPolygon(x, y, r, sides, rot) {
         ctx.beginPath();
@@ -4037,7 +4031,7 @@
         ctx.strokeRect(2, 2, mapW - 4, mapH - 4);
         ctx.restore();
 
-        // 章节机制与 Boss 攻击预警（预警结束才结算伤害）
+        // 章节机制与 Boss 攻击预警
         if (currentChapter() === 5) {
           ctx.save();
           ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5; ctx.setLineDash([16, 10]);
@@ -4076,7 +4070,7 @@
           ctx.restore();
         });
 
-        // 飞行中技能落点预警圈 & 天基/雷暴红框收缩锁定 & 死光充能准星
+        // 飞行中技能落点预警圈 & 红框锁定 & 死光充能准星
         pendingSkills.forEach(p => {
           const prog = clamp(p.t / p.dur, 0, 1);
           if (p.kind === 'lock') {
@@ -4153,7 +4147,7 @@
           }
         });
 
-        // 重力黑洞（暗紫核心 + 3道旋转吸积盘旋臂）
+        // 重力黑洞
         vortices.forEach(v => {
           const alpha = clamp(v.life / 0.6, 0, 1);
           ctx.save();
@@ -4185,7 +4179,7 @@
           ctx.restore();
         });
 
-        // 手动部署的等离子刃阵（双色菱形能量刀刃）
+        // 等离子刃阵
         bladeStorms.forEach(bs => {
           const alpha = clamp(bs.life / Math.min(0.6, bs.maxLife), 0, 1);
           ctx.save();
@@ -4237,7 +4231,7 @@
           ctx.restore();
         });
 
-        // 天基审判光束（外层霓虹光柱 + 内层纯白光芯 + 落点爆闪）
+        // 天基审判光束
         orbitalStrikes.forEach(os => {
           const alpha = clamp(os.beamLife / os.maxBeam, 0, 1);
           const beamW = os.radius * 1.12 * alpha;
@@ -4288,7 +4282,7 @@
           ctx.restore();
         });
 
-        // 经典高燃多边形几何敌军
+        // 敌人几何模型
         const bossPulse = Math.sin(elapsedTime * 8.5) * 3;
         enemies.forEach(e => {
           const drawR = e.isBoss ? e.radius + bossPulse : e.radius;
@@ -4353,7 +4347,7 @@
           ctx.restore();
         });
 
-        // 玩家能量核心 + 双层防护光环 + 朝向三角指针 + 脚下随身血条
+        // 玩家能量核心 + 双层防护光环 + 朝向指针 + 脚下血条
         ctx.save();
         const hurtBlink = player.invulnTimer > 0 && Math.floor(elapsedTime * 24) % 2 === 0;
         const auraR = player.radius + 11 + Math.sin(elapsedTime * 4.5) * 1.5;
@@ -4402,7 +4396,7 @@
         ctx.fillStyle = hpRatio > 0.35 ? '#4ade80' : '#f43f5e';
         ctx.fillRect(barX, barY, barW * hpRatio, barH);
 
-        // 脉冲能量弹、追踪导弹、寒冰菱形冰晶
+        // 子弹、追踪导弹、冰晶
         bullets.forEach(b => {
           if (b.homing) {
             if (b.trail && b.trail.length > 1) {
@@ -4455,7 +4449,7 @@
           }
         });
 
-        // 敌方高危发光弹幕
+        // 敌方弹幕
         if (enemyBullets.length > 0) {
           ctx.save();
           ctx.shadowColor = '#ff1e42';
@@ -4472,7 +4466,7 @@
           ctx.restore();
         }
 
-        // 磁暴回旋锯片
+        // 回旋锯片
         boomerangs.forEach(bm => {
           ctx.save();
           ctx.translate(bm.x, bm.y);
@@ -4492,7 +4486,7 @@
           ctx.restore();
         });
 
-        // 光子死光双层激光束
+        // 光子死光激光束
         laserBeams.forEach(lb => {
           const alpha = clamp(lb.life / lb.maxLife, 0, 1);
           ctx.save();
@@ -4511,7 +4505,7 @@
           ctx.restore();
         });
 
-        // 锯齿状高压连锁闪电弧
+        // 连锁闪电弧
         lightningArcs.forEach(arc => {
           const alpha = clamp(arc.life / arc.maxLife, 0, 1);
           ctx.save();
@@ -4536,7 +4530,7 @@
           ctx.restore();
         });
 
-        // 方形霓虹像素粒子与飘字
+        // 粒子与飘字
         particles.forEach(p => {
           ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
           ctx.fillStyle = p.color;
@@ -4562,13 +4556,21 @@
           pickups.slice(0, 3).forEach(pk => threats.push({ x: pk.x, y: pk.y, color: '#4ade80' }));
           threats.forEach(t => {
             const sx = (t.x - camX) * camZoom, sy = (t.y - camY) * camZoom;
-            if (sx > 35 && sx < viewW - 35 && sy > 70 && sy < viewH - 35) return;
+            if (sx > 30 && sx < viewW - 30 && sy > 82 && sy < viewH - 96) return;
             const cx = viewW / 2, cy = viewH / 2;
             const ang = Math.atan2(sy - cy, sx - cx);
-            const ix = clamp(sx, 28, viewW - 28), iy = clamp(sy, 72, viewH - 28);
+            const ix = clamp(sx, 22, viewW - 22), iy = clamp(sy, 84, viewH - 98);
             ctx.save(); ctx.translate(ix, iy); ctx.rotate(ang);
             ctx.fillStyle = t.color; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, 6); ctx.lineTo(-7, -6); ctx.closePath(); ctx.fill(); ctx.restore();
           });
+        }
+
+        // 子弹时间全屏微暗聚焦滤镜
+        if (skillAim.active && skillAim.isDragged && gameState === 'PLAYING') {
+          ctx.save();
+          ctx.fillStyle = 'rgba(4, 10, 26, 0.28)';
+          ctx.fillRect(0, 0, viewW, viewH);
+          ctx.restore();
         }
 
         // 屏幕边缘贴墙与低血量红光渐变预警
@@ -4586,7 +4588,7 @@
           ctx.fillRect(0, 0, viewW, viewH);
         }
 
-        // 屏幕空间：左手虚拟摇杆渲染
+        // 屏幕空间：全屏动态虚拟摇杆渲染
         if (joystick.active && gameState === 'PLAYING') {
           ctx.save();
           ctx.beginPath();
@@ -4604,7 +4606,7 @@
           ctx.restore();
         }
 
-        // 屏幕空间：右侧主动技能长按拖动瞄准圈与连线
+        // 屏幕空间：底部主动技能长按子弹时间瞄准圈与连线
         if (skillAim.active && gameState === 'PLAYING') {
           const stats = getSkillStats(skillAim.slot);
           if (stats) {
@@ -4614,10 +4616,11 @@
             const screenPx = (player.x - camX) * camZoom;
             const screenPy = (player.y - camY) * camZoom;
             const screenRadius = radius * camZoom;
+            const activeColor = skillAim.cancelled ? '#fb7185' : def.color;
 
             ctx.save();
             ctx.setLineDash([6, 5]);
-            ctx.strokeStyle = def.color;
+            ctx.strokeStyle = activeColor;
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(screenPx, screenPy);
@@ -4625,10 +4628,10 @@
             ctx.stroke();
             ctx.setLineDash([]);
 
-            ctx.fillStyle = `${def.color}26`;
-            ctx.strokeStyle = def.color;
+            ctx.fillStyle = `${activeColor}28`;
+            ctx.strokeStyle = activeColor;
             ctx.lineWidth = 2.5;
-            ctx.shadowColor = def.color;
+            ctx.shadowColor = activeColor;
             ctx.shadowBlur = 14;
             ctx.beginPath();
             ctx.arc(screenTx, screenTy, screenRadius, 0, Math.PI * 2);
@@ -4643,18 +4646,25 @@
             ctx.shadowBlur = 0;
             ctx.beginPath();
             ctx.arc(skillAim.btnCenterX, skillAim.btnCenterY, skillAim.maxStickRadius, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+            ctx.strokeStyle = skillAim.cancelled ? 'rgba(251, 113, 133, 0.65)' : 'rgba(253, 224, 71, 0.48)';
             ctx.lineWidth = 2;
             ctx.stroke();
 
             ctx.beginPath();
             ctx.arc(skillAim.stickX, skillAim.stickY, 16, 0, Math.PI * 2);
-            ctx.fillStyle = skillAim.cancelled ? 'rgba(251, 113, 133, 0.8)' : 'rgba(253, 224, 71, 0.65)';
+            ctx.fillStyle = skillAim.cancelled ? 'rgba(251, 113, 133, 0.85)' : 'rgba(253, 224, 71, 0.7)';
             ctx.fill();
-            if (skillAim.cancelled) {
-              ctx.fillStyle = '#fecaca'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
-              ctx.fillText(L('松开取消', 'Release to cancel'), skillAim.btnCenterX, skillAim.btnCenterY - 70);
-            }
+
+            ctx.fillStyle = skillAim.cancelled ? '#fecaca' : '#fef08a';
+            ctx.font = '900 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+              skillAim.cancelled
+                ? L('松开取消施放', 'Release to cancel')
+                : L('⚡ 子弹时间瞄准中 · 拖回按钮取消', '⚡ Bullet-Time Aim · Drag back to cancel'),
+              viewW / 2,
+              skillAim.btnCenterY - 72
+            );
             ctx.restore();
           }
         }
@@ -4686,11 +4696,10 @@
       }
 
       // =========================================
-      // 12. 交互事件绑定（键盘 + 左摇杆 + 右技能轮盘 + 失焦防卡键 + 按钮）
+      // 12. 交互事件绑定（键盘 + 全屏单指摇杆/双击冲刺 + 底部横排技能子弹时间瞄准）
       // =========================================
       window.addEventListener('keydown', (e) => {
         if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
-        if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) tryDash();
         if (e.key === 'Escape' && skillAim.active) { cancelSkillPointer(skillAim.pointerId); return; }
         if (e.key in keys) keys[e.key] = true;
         if (gameState === 'PLAYING') {
@@ -4699,7 +4708,7 @@
             const slot = keyMap[e.key];
             const stats = getSkillStats(slot);
             if (stats) {
-              const t = findBestSkillTarget(stats.def.maxRange, true);
+              const t = findBestSkillTarget(stats.def.maxRange);
               executeActiveSkill(slot, t.x, t.y, false);
             }
           }
@@ -4713,7 +4722,6 @@
         if (e.key in keys) keys[e.key] = false;
       });
 
-      // 窗口失焦时重置所有按键与触控状态，防止角色卡方向撞墙
       window.addEventListener('blur', () => {
         for (const k in keys) keys[k] = false;
         joystick.active = false;
@@ -4721,40 +4729,56 @@
         joystick.dx = 0;
         joystick.dy = 0;
         skillAim.active = false;
+        skillAim.isDragged = false;
         skillAim.slot = -1;
         skillAim.pointerId = null;
         updateSkillUI();
       });
 
+      // 全屏动态虚拟摇杆（排除底部技能栏热区）+ 精准双击触发战术冲刺
+      let tapMovedSinceDown = false;
       canvas.addEventListener('pointerdown', (e) => {
         if (gameState !== 'PLAYING') return;
         sfx.init();
-        const pt = toGameCoords(e.clientX, e.clientY);
-        if (pt.x > viewW * 0.62 && pt.y > viewH * 0.45) return;
+        const x = e.clientX;
+        const y = e.clientY;
+        const dockRect = elSkillDock.getBoundingClientRect();
+        if (y >= dockRect.top - 8 && x >= dockRect.left - 8 && x <= dockRect.right + 8) return;
+
+        const now = performance.now();
+        {
+          lastCanvasTapTime = now;
+          lastCanvasTapX = x;
+          lastCanvasTapY = y;
+        }
+        tapMovedSinceDown = false;
+
         if (joystick.active) return;
         joystick.active = true;
         joystick.pointerId = e.pointerId;
-        joystick.originX = pt.x;
-        joystick.originY = pt.y;
-        joystick.currX = pt.x;
-        joystick.currY = pt.y;
+        joystick.originX = x;
+        joystick.originY = y;
+        joystick.currX = x;
+        joystick.currY = y;
         joystick.dx = 0;
         joystick.dy = 0;
       });
 
       window.addEventListener('pointermove', (e) => {
-        const pt = toGameCoords(e.clientX, e.clientY);
+        const x = e.clientX;
+        const y = e.clientY;
         if (joystick.active && e.pointerId === joystick.pointerId) {
-          const dx = pt.x - joystick.originX;
-          const dy = pt.y - joystick.originY;
+          const dx = x - joystick.originX;
+          const dy = y - joystick.originY;
           const dist = Math.hypot(dx, dy);
+          if (dist > 14) tapMovedSinceDown = true;
           const clamped = Math.min(dist, joystick.maxR);
           joystick.currX = dist > 0 ? joystick.originX + (dx / dist) * clamped : joystick.originX;
           joystick.currY = dist > 0 ? joystick.originY + (dy / dist) * clamped : joystick.originY;
           joystick.dx = dist > 6 ? (dx / dist) * (clamped / joystick.maxR) : 0;
           joystick.dy = dist > 6 ? (dy / dist) * (clamped / joystick.maxR) : 0;
         }
-        moveSkillPointer(e.pointerId, pt.x, pt.y);
+        moveSkillPointer(e.pointerId, x, y);
       });
 
       window.addEventListener('pointerup', (e) => {
@@ -4777,6 +4801,7 @@
         cancelSkillPointer(e.pointerId);
       });
 
+      // 底部主动技能按钮：点按智能锁敌瞬发 / 长按拖动进入子弹时间自由瞄准（滑回按钮中心或拖出外圈取消）
       function beginSkillPointer(slot, pointerId) {
         if (gameState !== 'PLAYING') return;
         sfx.init();
@@ -4784,9 +4809,8 @@
         if (!stats || stats.entry.cd > 0) return;
 
         const rect = skillDom[slot].btn.getBoundingClientRect();
-        const centerPt = toGameCoords(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        const cx = centerPt.x;
-        const cy = centerPt.y;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
         const autoT = findBestSkillTarget(stats.def.maxRange);
 
         skillAim.active = true;
@@ -4797,20 +4821,27 @@
         skillAim.stickX = cx;
         skillAim.stickY = cy;
         skillAim.isDragged = false;
+        skillAim.hasLeftCenter = false;
         skillAim.cancelled = false;
         skillAim.worldTargetX = autoT.x;
         skillAim.worldTargetY = autoT.y;
         updateSkillUI();
       }
 
-      function moveSkillPointer(pointerId, gameX, gameY) {
+      function moveSkillPointer(pointerId, clientX, clientY) {
         if (!skillAim.active || skillAim.pointerId !== pointerId) return;
         const stats = getSkillStats(skillAim.slot);
         if (!stats) return;
-        const dx = gameX - skillAim.btnCenterX;
-        const dy = gameY - skillAim.btnCenterY;
+        const dx = clientX - skillAim.btnCenterX;
+        const dy = clientY - skillAim.btnCenterY;
         const dist = Math.hypot(dx, dy);
-        skillAim.cancelled = dist > skillAim.maxStickRadius * 1.45;
+
+        if (dist > 22) {
+          skillAim.hasLeftCenter = true;
+        }
+
+        // 拖出安全上限 (>160px) 或拖出后又滑回按钮中心 (<14px) 均判定为取消施放
+        skillAim.cancelled = dist > 160 || (skillAim.hasLeftCenter && dist < 14);
 
         if (dist > 10) {
           skillAim.isDragged = true;
@@ -4838,7 +4869,7 @@
         let tx = skillAim.worldTargetX;
         let ty = skillAim.worldTargetY;
         if (stats && !isManual) {
-          const autoT = findBestSkillTarget(stats.def.maxRange, true);
+          const autoT = findBestSkillTarget(stats.def.maxRange);
           tx = autoT.x;
           ty = autoT.y;
         }
@@ -4868,22 +4899,15 @@
       });
 
       // UI 按钮事件
+      elAutoBtn.addEventListener('click', toggleAutoSkill);
       elMuteBtn.addEventListener('click', toggleMute);
       document.getElementById('menu-export-btn').addEventListener('click', exportGameHtml);
       document.getElementById('menu-lang-btn').addEventListener('click', toggleLanguage);
       document.getElementById('hud-lang-btn').addEventListener('click', toggleLanguage);
-      document.getElementById('menu-fs-btn').addEventListener('click', requestLandscapeFullscreen);
-      document.getElementById('portrait-fs-btn').addEventListener('click', requestLandscapeFullscreen);
       document.getElementById('hud-pause-btn').addEventListener('click', togglePause);
-      document.getElementById('hud-dash-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tryDash(); });
       document.getElementById('menu-difficulty-btn').addEventListener('click', () => {
         metaData.difficulty = metaData.difficulty === 'normal' ? 'hard' : 'normal';
         saveMeta(); applyLanguage();
-      });
-      document.getElementById('menu-music-btn').addEventListener('click', () => {
-        isMusicMuted = !isMusicMuted;
-        try { localStorage.setItem(MUSIC_KEY, isMusicMuted ? '1' : '0'); } catch (e) {}
-        sfx.init(); applyLanguage();
       });
 
       btnStartStage.addEventListener('click', () => initGame('stage', selectedStageIdx));
@@ -4928,7 +4952,7 @@
         if (document.hidden) saveEndlessProgress();
       });
 
-      // 仅测试地址开放的确定性验证接口，正常游玩不会暴露修改入口
+      // 仅测试地址开放的确定性验证接口
       if (new URLSearchParams(location.search).has('test')) {
         window.__neonTest = {
           start: (stage = 0) => initGame('stage', clamp(stage, 0, 24)),
@@ -4940,10 +4964,9 @@
           evolve: (id) => applyUpgrade(EVOLUTION_CATALOG.find(e => e.skillId === id)),
           combo: () => { initGame('endless'); player.levels.act_ice = 6; player.levels.act_lightning = 6; equippedSkills = [{ id: 'act_ice', cd: 0 }, { id: 'act_lightning', cd: 0 }]; spawnEnemy(false); const e = enemies[0]; e.x = player.x + 70; e.y = player.y; e.chillTimer = 2; detonatePendingSkill({ skillId: 'act_lightning', rank: 6, radius: 120, color: '#facc15', tx: e.x, ty: e.y }); },
           levelup: () => triggerLevelUp(),
-          dash: () => tryDash(),
           win: () => endGame(true),
           lose: () => { player.invulnTimer = 0; hurtPlayer(player.maxHp * 2); },
-          state: () => ({ gameState, gameMode, currentStageIdx, hp: player?.hp, x: player?.x, y: player?.y, dashCd: player?.dashCd, enemies: enemies.length, enemyBullets: enemyBullets.length, gems: gems.length, pickups: pickups.length, bosses: enemies.filter(e => e.isBoss).map(e => ({ variant: e.bossVariant, phase: e.bossPhase, attack: e.bossAttack?.kind || null })), hazards: chapterHazards.map(h => ({ kind: h.kind, delay: h.delay, life: h.life })), safeRadius, stats: runStats, evolved: player?.evolved, skills: equippedSkills.map(s => s.id), cds: equippedSkills.map(s => s.cd), musicMuted: isMusicMuted, difficulty: metaData.difficulty })
+          state: () => ({ gameState, gameMode, currentStageIdx, hp: player?.hp, x: player?.x, y: player?.y, enemies: enemies.length, enemyBullets: enemyBullets.length, gems: gems.length, pickups: pickups.length, bosses: enemies.filter(e => e.isBoss).map(e => ({ variant: e.bossVariant, phase: e.bossPhase, attack: e.bossAttack?.kind || null })), hazards: chapterHazards.map(h => ({ kind: h.kind, delay: h.delay, life: h.life })), safeRadius, stats: runStats, evolved: player?.evolved, skills: equippedSkills.map(s => s.id), cds: equippedSkills.map(s => s.cd), isAutoSkill, difficulty: metaData.difficulty })
         };
       }
 
