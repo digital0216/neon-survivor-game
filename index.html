@@ -668,7 +668,7 @@
       flex-shrink: 0;
     }
 
-    /* 仅关卡栏内部可垂直滑动（默认可见 1~20 关，下滑查看 21~25 关） */
+    /* 仅关卡栏内部可垂直滑动（默认可见 1~20 关，下滑查看 21~30 关） */
     .stage-grid-wrap {
       flex: 1;
       min-height: 0;
@@ -1012,7 +1012,7 @@
     <div class="overlay active" id="start-overlay">
       <div class="panel">
         <div class="panel-topbar">
-          <span style="font-size:10px;font-weight:800;color:#7dd3fc;">v5.3</span>
+          <span style="font-size:10px;font-weight:800;color:#7dd3fc;">v5.4</span>
           <div class="top-action-group">
             <button class="mini-pill-btn" id="menu-difficulty-btn" title="Difficulty">普通</button>
             <button class="mini-pill-btn" id="menu-lang-btn">🌐 EN</button>
@@ -1021,12 +1021,12 @@
         </div>
 
         <div class="game-title" id="menu-title">霓虹围攻</div>
-        <div class="game-subtitle" id="menu-subtitle">竖屏单手爽玩 · 25关硬核闯关 · 无尽清场</div>
+        <div class="game-subtitle" id="menu-subtitle">竖屏单手爽玩 · 30关硬核闯关 · 无尽清场</div>
 
         <div class="menu-stats-row">
           <div class="stat-box">
             <div class="k" id="stat-k-stage">已解锁关卡</div>
-            <div class="v" id="menu-best-stage">1 / 25</div>
+            <div class="v" id="menu-best-stage">1 / 30</div>
           </div>
           <div class="stat-box">
             <div class="k" id="stat-k-wave">无尽最高波次</div>
@@ -1121,13 +1121,14 @@
       'use strict';
 
       // =========================================
-      // 1. 工具函数、多语言、存档、25关配置与音效引擎
+      // 1. 工具函数、多语言、存档、关卡配置与音效引擎
       // =========================================
       function clamp(v, min, max) {
         return Math.max(min, Math.min(max, v));
       }
 
       const LANG_KEY = 'neon_survivor_lang_v4';
+      const STAGE_COUNT = 30;
       const META_KEY = 'neon_survivor_meta_v4';
       const ENDLESS_RUN_KEY = 'neon_survivor_endless_save_v4';
       const MUTE_KEY = 'neon_survivor_muted_v4';
@@ -1156,7 +1157,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
-            metaData.unlockedStage = clamp(Number(parsed.unlockedStage) || 1, 1, 25);
+            metaData.unlockedStage = clamp(Math.trunc(Number(parsed.unlockedStage)) || 1, 1, STAGE_COUNT);
             metaData.bestWave = Math.max(0, Number(parsed.bestWave) || 0);
             metaData.bestScore = Math.max(0, Number(parsed.bestScore) || 0);
             metaData.clears = Math.max(0, Number(parsed.clears) || 0);
@@ -1193,12 +1194,13 @@
         { name: '第二章 · 量子回廊', nameEn: 'Ch.2 · Quantum Corridor', boss: '量子撕裂者 MK-2', bossEn: 'Quantum Ripper MK-2', grid: 'rgba(168, 85, 247, 0.09)', border: '#a855f7' },
         { name: '第三章 · 熔核矩阵', nameEn: 'Ch.3 · Meltdown Matrix', boss: '熔核霸主 MK-3', bossEn: 'Meltdown Overlord MK-3', grid: 'rgba(251, 113, 133, 0.09)', border: '#fb7185' },
         { name: '第四章 · 虚空星渊', nameEn: 'Ch.4 · Void Abyss', boss: '虚空吞噬者 MK-4', bossEn: 'Void Devourer MK-4', grid: 'rgba(56, 189, 248, 0.09)', border: '#38bdf8' },
-        { name: '第五章 · 奇点终域', nameEn: 'Ch.5 · Singularity End', boss: '巨型奇点毁灭者 MK-5', bossEn: 'Singularity Annihilator MK-5', grid: 'rgba(250, 204, 21, 0.09)', border: '#facc15' }
+        { name: '第五章 · 奇点终域', nameEn: 'Ch.5 · Singularity End', boss: '巨型奇点毁灭者 MK-5', bossEn: 'Singularity Annihilator MK-5', grid: 'rgba(250, 204, 21, 0.09)', border: '#facc15' },
+        { name: '第六章 · 黎明防线', nameEn: 'Ch.6 · Dawn Front', boss: '黎明守卫 MK-6', bossEn: 'Dawn Sentinel MK-6', grid: 'rgba(45, 212, 191, 0.09)', border: '#2dd4bf' }
       ];
 
-      const STAGES = Array.from({ length: 25 }, (_, i) => {
+      const STAGES = Array.from({ length: STAGE_COUNT }, (_, i) => {
         const num = i + 1;
-        const chIdx = Math.min(4, Math.floor(i / 5));
+        const chIdx = Math.floor(i / 5);
         const ch = CHAPTERS[chIdx];
         const isBoss = num % 5 === 0;
         return {
@@ -1213,7 +1215,7 @@
           baseHp: 100 + i * 8 + (i >= 20 ? (i - 19) * 4 : 0),
           xpMult: Number((1 + i * 0.125).toFixed(2)),
           mapSize: Math.min(2400, 1500 + chIdx * 220),
-          spawnRate: Math.max(0.24, Number((0.92 - i * 0.028).toFixed(3))),
+          spawnRate: Math.max(chIdx === 5 ? 0.22 : 0.24, Number((0.92 - i * 0.028).toFixed(3))),
           enemyHpScale: Number((1 + i * 0.28).toFixed(2)),
           enemyDmgScale: Number((1 + i * 0.11).toFixed(2)),
           gridColor: ch.grid,
@@ -1761,7 +1763,8 @@
         { zh: '量子裂隙：成对裂隙会传送单位', en: 'Quantum rifts teleport nearby units' },
         { zh: '熔核喷涌：预警后形成持续灼烧区', en: 'Lava vents create persistent burn zones' },
         { zh: '虚空力场：力场内减速并持续受损', en: 'Void fields slow and damage intruders' },
-        { zh: '奇点收缩：安全区持续缩小，离开即受损', en: 'The safe zone steadily collapses' }
+        { zh: '奇点收缩：安全区持续缩小，离开即受损', en: 'The safe zone steadily collapses' },
+        { zh: '黎明防线：安全区收缩加快，离开即受损', en: 'The safe zone collapses faster' }
       ];
 
       // =========================================
@@ -1827,7 +1830,7 @@
 
       let gameState = 'MENU'; // MENU | PLAYING | LEVELUP | PAUSED | GAMEOVER
       let gameMode = 'stage'; // stage | endless
-      let selectedStageIdx = Math.min(metaData.unlockedStage - 1, 24);
+      let selectedStageIdx = metaData.unlockedStage - 1;
       let currentStageIdx = 0;
 
       let mapW = 1600, mapH = 1600;
@@ -2022,7 +2025,7 @@
         document.getElementById('menu-lang-btn').textContent = currentLang === 'en' ? '🌐 中文' : '🌐 EN';
         document.getElementById('hud-lang-btn').textContent = currentLang === 'en' ? '中' : 'EN';
         document.getElementById('menu-title').textContent = L('霓虹围攻', 'NEON SIEGE');
-        document.getElementById('menu-subtitle').textContent = L('竖屏单手爽玩 · 25关硬核闯关 · 无尽清场', 'Portrait One-Handed · 25 Stages · Endless Clear');
+        document.getElementById('menu-subtitle').textContent = L('竖屏单手爽玩 · 30关硬核闯关 · 无尽清场', 'Portrait One-Handed · 30 Stages · Endless Clear');
         document.getElementById('stat-k-stage').textContent = L('已解锁关卡', 'Stages Unlocked');
         document.getElementById('stat-k-wave').textContent = L('无尽最高波次', 'Best Endless Wave');
         document.getElementById('stat-k-score').textContent = L('历史最高分', 'High Score');
@@ -2062,7 +2065,7 @@
       }
 
       function renderMenu() {
-        document.getElementById('menu-best-stage').textContent = `${metaData.unlockedStage} / 25`;
+        document.getElementById('menu-best-stage').textContent = `${metaData.unlockedStage} / ${STAGE_COUNT}`;
         document.getElementById('menu-best-wave').textContent = `${metaData.bestWave}`;
         document.getElementById('menu-best-score').textContent = `${metaData.bestScore}`;
 
@@ -2616,7 +2619,8 @@
           2: ['teleport', 'cross', 'summon'],
           3: ['lava', 'radial', 'charge'],
           4: ['voidPull', 'spiral', 'teleport'],
-          5: ['laser', 'radial', 'charge', 'summon']
+          5: ['laser', 'radial', 'charge', 'summon'],
+          6: ['laser', 'spiral', 'teleport', 'summon', 'charge']
         };
         const list = sets[e.bossVariant] || sets[1];
         const kind = list[e.attackIndex++ % Math.min(list.length, 2 + p)];
@@ -2725,11 +2729,11 @@
           spawnChapterHazard(chapter);
           hazardTimer = chapter === 1 ? 13 : 8.5;
         }
-        if (chapter === 5) {
+        if (chapter >= 5) {
           const bossCleared = (gameMode === 'stage' && stageBossSpawned && !enemies.some(e => e.isBoss))
             || (gameMode === 'endless' && endlessBossSpawnedForWave && !enemies.some(e => e.isBoss));
           if (!bossCleared) {
-            safeRadius = Math.max(560, safeRadius - dt * 6.5);
+            safeRadius = Math.max(560, safeRadius - dt * (chapter === 6 ? 8 : 6.5));
           }
           const d = Math.hypot(player.x - mapW / 2, player.y - mapH / 2);
           if (d > safeRadius) hurtPlayer(8 * (metaData.difficulty === 'hard' ? 1.3 : 1));
@@ -3453,7 +3457,7 @@
         if (gameMode === 'endless' && endlessWave > metaData.bestWave) metaData.bestWave = endlessWave;
         if (gameMode === 'stage' && victory) {
           metaData.clears++;
-          metaData.unlockedStage = Math.min(25, Math.max(metaData.unlockedStage, currentStageIdx + 2));
+          metaData.unlockedStage = Math.min(STAGE_COUNT, Math.max(metaData.unlockedStage, currentStageIdx + 2));
           sfx.win();
         }
         saveMeta();
@@ -3484,7 +3488,7 @@
         );
         document.getElementById('go-build-stats').style.whiteSpace = 'pre-line';
 
-        if (gameMode === 'stage' && victory && currentStageIdx < 24) {
+        if (gameMode === 'stage' && victory && currentStageIdx < STAGE_COUNT - 1) {
           btnGoNext.classList.remove('hidden');
           btnGoNext.textContent = L(`▶ 第 ${currentStageIdx + 2} 关`, `▶ Stage ${currentStageIdx + 2}`);
         } else {
@@ -4028,9 +4032,10 @@
         ctx.restore();
 
         // 章节机制与 Boss 攻击预警
-        if (currentChapter() === 5) {
+        const chapter = currentChapter();
+        if (chapter >= 5) {
           ctx.save();
-          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5; ctx.setLineDash([16, 10]);
+          ctx.strokeStyle = CHAPTERS[chapter - 1].border; ctx.lineWidth = 5; ctx.setLineDash([16, 10]);
           ctx.beginPath(); ctx.arc(mapW / 2, mapH / 2, safeRadius, 0, Math.PI * 2); ctx.stroke();
           ctx.setLineDash([]); ctx.restore();
         }
@@ -4931,7 +4936,7 @@
       });
 
       btnGoNext.addEventListener('click', () => {
-        selectedStageIdx = Math.min(24, currentStageIdx + 1);
+        selectedStageIdx = Math.min(STAGE_COUNT - 1, currentStageIdx + 1);
         initGame('stage', selectedStageIdx);
       });
       document.getElementById('btn-go-retry').addEventListener('click', () => initGame(gameMode, currentStageIdx));
@@ -4951,9 +4956,9 @@
       // 仅测试地址开放的确定性验证接口
       if (new URLSearchParams(location.search).has('test')) {
         window.__neonTest = {
-          start: (stage = 0) => initGame('stage', clamp(stage, 0, 24)),
-          boss: (chapter = 1) => { initGame('stage', clamp(chapter - 1, 0, 4) * 5 + 4); stageRemaining = 0; spawnEnemy(true); },
-          hazard: (chapter = 1) => { initGame('stage', clamp(chapter - 1, 0, 4) * 5); spawnChapterHazard(chapter); },
+          start: (stage = 0) => initGame('stage', clamp(stage, 0, STAGE_COUNT - 1)),
+          boss: (chapter = 1) => { initGame('stage', clamp(chapter - 1, 0, CHAPTERS.length - 1) * 5 + 4); stageRemaining = 0; spawnEnemy(true); },
+          hazard: (chapter = 1) => { initGame('stage', clamp(chapter - 1, 0, CHAPTERS.length - 1) * 5); spawnChapterHazard(chapter); },
           phase: (ratio = 0.65) => { const b = enemies.find(e => e.isBoss); if (b) b.hp = b.maxHp * ratio; },
           attack: (kind) => { const b = enemies.find(e => e.isBoss); if (b) { b.bossAttack = { kind, t: 0, dur: 0.7, angle: 0, tx: player.x, ty: player.y }; } },
           skill: (id, max = true) => { if (!SKILL_MAP[id]) return; player.levels[id] = max ? SKILL_MAP[id].maxLv : 1; if (!equippedSkills.some(s => s.id === id) && equippedSkills.length < 4) equippedSkills.push({ id, cd: 0, wasReady: true }); updateSkillUI(); },
