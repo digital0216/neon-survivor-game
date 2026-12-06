@@ -1012,7 +1012,7 @@
     <div class="overlay active" id="start-overlay">
       <div class="panel">
         <div class="panel-topbar">
-          <span style="font-size:10px;font-weight:800;color:#7dd3fc;">v5.2</span>
+          <span style="font-size:10px;font-weight:800;color:#7dd3fc;">v5.3</span>
           <div class="top-action-group">
             <button class="mini-pill-btn" id="menu-difficulty-btn" title="Difficulty">普通</button>
             <button class="mini-pill-btn" id="menu-lang-btn">🌐 EN</button>
@@ -2501,7 +2501,7 @@
             radius: e.isBoss ? 8 : (e.elite ? 6 : 4.5),
             color: e.isBoss ? '#fde047' : (e.elite ? '#c084fc' : '#38bdf8')
           });
-          if (e.isBoss || Math.random() < 0.03) {
+          if (e.isBoss || Math.random() < (gameMode === 'endless' ? 0.015 : 0.025)) {
             pickups.push({ x: e.x + 12, y: e.y, value: Math.round(player.maxHp * 0.25), radius: 9, pulse: 0 });
           }
           if (e.isBoss) {
@@ -3602,7 +3602,7 @@
         // 定时空投急救包
         healDropTimer -= dt;
         if (healDropTimer <= 0) {
-          healDropTimer = 18;
+          healDropTimer = gameMode === 'endless' ? 28 : 21;
           pickups.push({
             x: clamp(player.x + (Math.random() - 0.5) * 420, 40, mapW - 40),
             y: clamp(player.y + (Math.random() - 0.5) * 420, 40, mapH - 40),
