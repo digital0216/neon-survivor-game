@@ -811,25 +811,98 @@
       margin-top: 12px;
     }
 
+    @property --spin-angle {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: 0deg;
+    }
+
     .upgrade-card {
+      --accent: #38bdf8;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       width: 100%;
       text-align: left;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
+      background:
+        linear-gradient(100deg, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 46%),
+        rgba(15, 23, 42, 0.95);
       border: 1px solid rgba(56, 189, 248, 0.34);
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
       border-radius: 15px;
-      padding: 13px;
+      padding: 13px 13px 13px 17px;
       display: flex;
       align-items: center;
       gap: 12px;
       cursor: pointer;
       color: #f8fafc;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(2, 6, 23, 0.45);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.18s ease;
+      animation: card-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
     }
 
-    .upgrade-card:hover, .upgrade-card:active {
-      border-color: #00f0ff;
-      background: rgba(24, 38, 68, 0.98);
-      transform: translateY(-1px);
+    /* 左侧职能色条 */
+    .upgrade-card::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      z-index: -1;
+    }
+
+    /* 入场时扫过一道高光 */
+    .upgrade-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.11) 48%, transparent 66%);
+      transform: translateX(-120%);
+      animation: card-shine 1s ease 0.3s 1 both;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .upgrade-card:hover, .upgrade-card:active, .upgrade-card:focus-visible {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+        0 0 20px color-mix(in srgb, var(--accent) 32%, transparent),
+        0 8px 22px rgba(2, 6, 23, 0.5);
+    }
+
+    .upgrade-card:active { transform: translateY(0) scale(0.985); }
+
+    /* 进化 / 融合：流光旋转边框 */
+    .upgrade-card.card-rare {
+      border: 1.5px solid transparent;
+      background:
+        linear-gradient(100deg, rgba(76, 29, 89, 0.96), rgba(15, 23, 42, 0.97) 58%) padding-box,
+        conic-gradient(from var(--spin-angle), #f472b6, #facc15, #67e8f9, #a78bfa, #f472b6) border-box;
+      box-shadow: 0 0 22px rgba(244, 114, 182, 0.28), 0 8px 22px rgba(2, 6, 23, 0.5);
+      animation: card-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15) both, border-spin 3.2s linear infinite;
+    }
+
+    .upgrade-card.card-rare::after {
+      background: linear-gradient(180deg, #f472b6, #facc15, #67e8f9);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.7);
+    }
+
+    .upgrade-card.card-rare .card-name {
+      background: linear-gradient(90deg, #fde68a, #f9a8d4, #a5f3fc, #fde68a);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+      animation: text-flow 3s linear infinite;
     }
 
     .card-icon {
@@ -837,7 +910,11 @@
       height: 46px;
       border-radius: 12px;
       background: rgba(8, 14, 30, 0.92);
+      background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent) 26%, transparent), rgba(8, 14, 30, 0.94) 70%);
       border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow:
+        0 0 14px color-mix(in srgb, var(--accent) 30%, transparent),
+        inset 0 0 10px color-mix(in srgb, var(--accent) 18%, transparent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -862,6 +939,8 @@
       font-size: 14.5px;
       font-weight: 900;
       color: #f8fafc;
+      letter-spacing: 0.3px;
+      text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -870,15 +949,20 @@
     .card-badge {
       font-size: 9.5px;
       font-weight: 900;
+      letter-spacing: 0.4px;
       padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .badge-new {
-      background: rgba(234, 179, 8, 0.22);
+      background: linear-gradient(100deg, rgba(234, 179, 8, 0.18) 30%, rgba(253, 224, 71, 0.45) 50%, rgba(234, 179, 8, 0.18) 70%);
+      background-size: 250% 100%;
       color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.55);
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.3);
+      animation: badge-shimmer 1.8s linear infinite;
     }
 
     .badge-weapon {
@@ -897,12 +981,204 @@
       background: rgba(244, 114, 182, 0.22);
       color: #f9a8d4;
       border: 1px solid rgba(244, 114, 182, 0.5);
+      box-shadow: 0 0 8px rgba(244, 114, 182, 0.25);
     }
 
     .card-desc {
       font-size: 11.5px;
       color: #cbd5e1;
-      line-height: 1.4;
+      line-height: 1.45;
+    }
+
+    /* 描述里的数值与【标签】高亮 */
+    .card-desc .num {
+      color: #fff;
+      color: color-mix(in srgb, var(--accent) 55%, #ffffff);
+      font-weight: 900;
+    }
+
+    .card-desc .tag {
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    /* 等级进度格：已有等级 + 本次升级（闪烁） */
+    .card-pips {
+      display: flex;
+      gap: 3px;
+      margin-top: 7px;
+    }
+
+    .card-pips i {
+      flex: 1;
+      max-width: 20px;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .card-pips i.on {
+      background: color-mix(in srgb, var(--accent) 60%, rgba(148, 163, 184, 0.4));
+    }
+
+    .card-pips i.next {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pip-blink 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes card-shine {
+      to { transform: translateX(120%); }
+    }
+
+    @keyframes border-spin {
+      to { --spin-angle: 360deg; }
+    }
+
+    @keyframes text-flow {
+      to { background-position: -220% 0; }
+    }
+
+    @keyframes badge-shimmer {
+      from { background-position: 125% 0; }
+      to { background-position: -125% 0; }
+    }
+
+    @keyframes pip-blink {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    /* =========================================
+       职业选择卡
+       ========================================= */
+    #profession-overlay .panel { max-height: 94dvh; overflow-y: auto; }
+    #profession-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; }
+
+    .profession-card {
+      --accent: #38bdf8;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      text-align: left;
+      padding: 10px 10px 9px;
+      border-radius: 14px;
+      color: #e2e8f0;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.95);
+      background:
+        linear-gradient(160deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+        rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      line-height: 1.3;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.15s ease;
+      animation: card-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+    }
+
+    .profession-card:hover, .profession-card:focus-visible {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    .profession-card:active { transform: scale(0.97); }
+
+    .profession-card.is-default {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 16px color-mix(in srgb, var(--accent) 40%, transparent);
+      animation: card-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15) both, default-pulse 1.4s ease-in-out infinite alternate;
+    }
+
+    .prof-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .prof-icon { font-size: 17px; filter: drop-shadow(0 0 6px var(--accent)); }
+    .prof-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #f8fafc;
+      text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prof-cd {
+      margin-left: auto;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      white-space: nowrap;
+    }
+    .prof-line { display: block; font-size: 10.5px; color: #cbd5e1; white-space: normal; margin-top: 3px; }
+    .prof-line b { color: var(--accent); font-weight: 900; margin-right: 3px; }
+    .prof-skill-name { color: #f8fafc; font-weight: 800; }
+    .prof-default {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-bottom-left-radius: 8px;
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    @keyframes default-pulse {
+      from { box-shadow: 0 0 0 1px var(--accent), 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); }
+      to { box-shadow: 0 0 0 1px var(--accent), 0 0 20px color-mix(in srgb, var(--accent) 55%, transparent); }
+    }
+
+    /* =========================================
+       职业技能按钮：就绪发光 / 增益状态
+       ========================================= */
+    #profession-skill {
+      --accent: #38bdf8;
+      position: absolute;
+      z-index: 8;
+      right: 12px;
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 92px);
+      max-width: 48%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      touch-action: manipulation;
+      padding: 7px 11px;
+      font-size: 11px;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      transition: opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    #profession-skill:disabled { opacity: 0.72; cursor: default; }
+    #profession-skill.is-ready {
+      border-color: var(--accent);
+      color: #fff;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 32%, rgba(15, 23, 42, 0.92)), rgba(15, 23, 42, 0.92));
+      animation: ready-glow 1.2s ease-in-out infinite alternate;
+    }
+    #profession-skill.is-buffed {
+      opacity: 1;
+      border-color: #fde047;
+      color: #fef9c3;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+    }
+
+    @keyframes ready-glow {
+      from { box-shadow: 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent); }
+      to { box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 70%, transparent); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .upgrade-card, .upgrade-card::before, .upgrade-card.card-rare, .upgrade-card.card-rare .card-name,
+      .badge-new, .card-pips i.next, .profession-card, .profession-card.is-default, #profession-skill.is-ready {
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -911,6 +1187,7 @@
     <canvas id="game-canvas"></canvas>
 
     <!-- 顶部竖屏双行 HUD -->
+    <button class="mini-pill-btn hidden" id="profession-skill" type="button"></button>
     <div id="hud-top">
       <div class="hud-row-main">
         <div class="hud-bars-col">
@@ -1009,10 +1286,17 @@
     </div>
 
     <!-- 主菜单遮罩（竖屏一屏免滚动 · 开始按钮置顶 · 仅关卡栏可滑动） -->
+    <div class="overlay" id="profession-overlay">
+      <div class="panel" role="dialog" aria-labelledby="profession-title" aria-modal="true">
+        <div class="game-title" id="profession-title"></div>
+        <div class="game-subtitle" id="profession-countdown"></div>
+        <div id="profession-grid"></div>
+      </div>
+    </div>
     <div class="overlay active" id="start-overlay">
       <div class="panel">
         <div class="panel-topbar">
-          <span style="font-size:10px;font-weight:800;color:#7dd3fc;">v5.4</span>
+          <span style="font-size:10px;font-weight:800;color:#7dd3fc;">v5.4 试玩版</span>
           <div class="top-action-group">
             <button class="mini-pill-btn" id="menu-difficulty-btn" title="Difficulty">普通</button>
             <button class="mini-pill-btn" id="menu-lang-btn">🌐 EN</button>
@@ -1047,6 +1331,9 @@
           <button class="neon-btn btn-reset-save hidden" id="btn-reset-endless">🔄 新开</button>
         </div>
 
+        <div class="btn-row" style="margin-bottom:6px;">
+          <details><summary id="core-select"></summary><div id="profession-preview"></div></details>
+        </div>
         <div class="stage-info-bar" id="stage-info-bar">
           第 1 关 · 霓虹前哨：生存 45 秒并击退敌潮。
         </div>
@@ -1110,6 +1397,7 @@
         <div class="btn-row" style="gap:8px;">
           <button class="neon-btn btn-primary" id="btn-go-next">▶ 下一关</button>
           <button class="neon-btn btn-secondary" id="btn-go-retry">🔄 再战一局</button>
+          <button class="mini-pill-btn" id="profession-switch" type="button"></button>
           <button class="neon-btn btn-secondary" id="btn-go-menu">🏠 主菜单</button>
         </div>
       </div>
@@ -1757,6 +2045,98 @@
       const ALL_UPGRADABLE = [...ACTIVE_SKILL_CATALOG, ...UPGRADE_CATALOG];
       const SKILL_IDS = ACTIVE_SKILL_CATALOG.map(s => s.id);
       const SKILL_MAP = Object.fromEntries(ACTIVE_SKILL_CATALOG.map(s => [s.id, s]));
+      const CORES = [
+        ['先锋', 'Vanguard', '标准属性', 'Balanced stats', '脉冲突围', 'Pulse Break', '冲击波击退近敌', 'Knock back nearby enemies', 18],
+        ['狂战士', 'Berserker', '半血以下伤害 +25%', '+25% damage below half HP', '过载狂怒', 'Overload', '伤害 +35%，低血量时持续更久', '+35% damage, lasts longer at low HP', 22],
+        ['重装卫士', 'Guardian', '生命 +25%，移速 −12%', '+25% HP, −12% speed', '临时壁垒', 'Bulwark', '临时护盾，破裂时击退敌人', 'Temporary shield knocks back foes when broken', 24],
+        ['幽灵', 'Phantom', '每 18 秒短暂无敌', 'Brief immunity every 18 seconds', '相位穿梭', 'Phase Dash', '朝移动方向穿梭，期间无敌', 'Dash along movement with immunity', 28],
+        ['引力师', 'Gravitist', '拾取范围 +45%', '+45% pickup radius', '引力锚', 'Gravity Anchor', '在前方聚拢普通敌人', 'Pull normal enemies toward an anchor', 21],
+        ['混沌术士', 'Chaos Mage', '选卡时随机强化属性', 'Upgrades boost a random stat', '混沌预兆', 'Chaos Omen', '冷却加速、护盾或范围爆发', 'Cooldown boost, shield, or burst', 23]
+      ];
+      // 职业图标与主题色（只用于职业卡与职业技能按钮的边框/文字效果）
+      const CORE_STYLE = [
+        ['🚀', '#38bdf8'],
+        ['🔥', '#f43f5e'],
+        ['🛡️', '#4ade80'],
+        ['👻', '#a78bfa'],
+        ['🌀', '#facc15'],
+        ['🎲', '#e879f9']
+      ];
+      let coreChoice = 0;
+      try { coreChoice = clamp(Number(localStorage.getItem('neon_preview_core')) | 0, 0, CORES.length - 1); } catch (e) {}
+
+      const professionOverlay = document.getElementById('profession-overlay');
+      const professionButton = document.getElementById('profession-skill');
+      const omenNames = [['冷却加速','Cooldown'],['护盾','Shield'],['范围爆发','Burst']];
+      let professionStart = null;
+
+      function showProfessionSelect(mode, stage, freshEndless = false) {
+        if (professionStart) return;
+        const fallback = player && gameState === 'GAMEOVER' ? player.core : coreChoice;
+        saveEndlessProgress();
+        professionStart = { mode, stage, freshEndless, fallback, deadline: performance.now() + 5000 };
+        gameState = 'PROFESSION';
+        startOverlay.classList.remove('active');
+        gameoverOverlay.classList.remove('active');
+        professionOverlay.classList.add('active');
+        document.getElementById('profession-title').textContent = L('选择职业', 'Choose a class');
+        const grid = document.getElementById('profession-grid');
+        grid.textContent = '';
+        CORES.forEach((core, index) => {
+          const [icon, color] = CORE_STYLE[index];
+          const button = document.createElement('button');
+          button.className = 'profession-card' + (index === professionStart.fallback ? ' is-default' : '');
+          button.type = 'button';
+          button.style.setProperty('--accent', color);
+          button.style.animationDelay = `${index * 45}ms`;
+          button.innerHTML = `
+            <div class="prof-head">
+              <span class="prof-icon">${icon}</span>
+              <span class="prof-name">${L(core[0], core[1])}</span>
+              <span class="prof-cd">CD ${core[8]}s</span>
+            </div>
+            <span class="prof-line"><b>${L('被动', 'Passive')}</b>${L(core[2], core[3])}</span>
+            <span class="prof-line"><b>${L('技能', 'Skill')}</b><span class="prof-skill-name">${L(core[4], core[5])}</span></span>
+            <span class="prof-line">${L(core[6], core[7])}</span>
+            ${index === professionStart.fallback ? `<span class="prof-default">${L('默认', 'DEFAULT')}</span>` : ''}`;
+          button.addEventListener('click', () => commitProfession(index));
+          grid.appendChild(button);
+        });
+        updateProfessionSelect(performance.now());
+      }
+
+      function updateProfessionSelect(now) {
+        const choice = professionStart;
+        if (!choice) return;
+        const seconds = Math.ceil((choice.deadline - now) / 1000);
+        if (seconds <= 0) { commitProfession(choice.fallback); return; }
+        const core = CORES[choice.fallback];
+        document.getElementById('profession-countdown').textContent =
+          L(seconds + ' 秒后选用「' + core[0] + '」', seconds + 's until ' + core[1] + ' is selected');
+      }
+
+      function commitProfession(index) {
+        const choice = professionStart;
+        if (!choice) return;
+        professionStart = null;
+        coreChoice = index;
+        try { localStorage.setItem('neon_preview_core', String(index)); } catch (e) {}
+        if (choice.freshEndless) clearEndlessRunSave();
+        professionOverlay.classList.remove('active');
+        initGame(choice.mode, choice.stage, index);
+      }
+
+      const FUSIONS = [
+        ['thunder', 'act_laser', 'act_lightning', '雷霆光束', 'Thunder Beam', '激光在落点附近触发连锁闪电', 'Laser chains lightning around the target'],
+        ['thorn', 'act_aegis_pulse', 'act_nova', '荆棘力场', 'Thorn Field', '圣盾反击后追加近身冲击波', 'Aegis adds a close-range shockwave'],
+        ['planet', 'act_orbit', 'act_volley', '行星风暴', 'Planet Storm', '环绕技追加环形爆发', 'Orbit adds a ring-shaped burst'],
+        ['frost', 'act_ice', 'act_nova', '极寒坍缩', 'Frozen Collapse', '冰冻后追加爆炸并延长减速', 'Ice adds an explosion and extends slow'],
+        ['collapse', 'act_singularity', 'act_laser', '奇点湮灭', 'Singularity Rupture', '黑洞额外爆发一次范围伤害', 'Singularity adds an area damage burst']
+      ].map(([id, trigger, partner, name, nameEn, desc, descEn]) => ({
+        id, type: 'fusion', trigger, partner, name, nameEn, icon: '✦', color: '#67e8f9',
+        desc: SKILL_MAP[trigger].name + '＋' + SKILL_MAP[partner].name + ' 各 Lv.3。' + desc,
+        descEn: SKILL_MAP[trigger].nameEn + ' + ' + SKILL_MAP[partner].nameEn + ' at Lv.3. ' + descEn
+      }));
       const CATALOG_MAP = Object.fromEntries([...ALL_UPGRADABLE, ...OVERDRIVE_CARDS, ...EVOLUTION_CATALOG].map(u => [u.id, u]));
       const CHAPTER_MECHANICS = [
         { zh: '训练协议：定期投放额外经验与补给', en: 'Training: periodic bonus XP and supplies' },
@@ -1912,6 +2292,8 @@
       let score = 0;
       let kills = 0;
       let elapsedTime = 0;
+      let fieldEvent = null;
+      let nextFieldEvent = 24;
       let stageRemaining = 45;
       let stageBossSpawned = false;
       let endlessWave = 1;
@@ -2065,6 +2447,13 @@
       }
 
       function renderMenu() {
+        document.getElementById('core-select').textContent = L('查看六个职业', 'View the six classes');
+        document.getElementById('profession-preview').textContent = CORES.map(core =>
+          L(core[0] + '：' + core[2] + '。' + core[4] + ' · ' + core[6],
+            core[1] + ': ' + core[3] + '. ' + core[5] + ' · ' + core[7])
+        ).join('\n');
+        document.getElementById('profession-preview').style.whiteSpace = 'pre-line';
+        document.getElementById('profession-switch').textContent = L('换职业', 'Change class');
         document.getElementById('menu-best-stage').textContent = `${metaData.unlockedStage} / ${STAGE_COUNT}`;
         document.getElementById('menu-best-wave').textContent = `${metaData.bestWave}`;
         document.getElementById('menu-best-score').textContent = `${metaData.bestScore}`;
@@ -2124,7 +2513,16 @@
 
       function hurtPlayer(rawDamage) {
         if (!player || player.invulnTimer > 0 || gameState !== 'PLAYING') return false;
-        const dmg = Math.max(1, Math.round(rawDamage));
+        let dmg = Math.max(1, Math.round(rawDamage));
+        const ability = player.classAbility;
+        if (ability.shield > 0) {
+          const absorbed = Math.min(ability.shield, dmg);
+          ability.shield -= absorbed;
+          dmg -= absorbed;
+          // 护盾破裂冲击波延迟到下一帧开头结算：hurtPlayer 常在遍历敌人的循环里被调用，此时直接删敌人会让循环读到 undefined
+          if (ability.shield === 0) ability.pendingPulse = true;
+          if (dmg === 0) { player.invulnTimer = 0.2; return true; }
+        }
         player.hp -= dmg;
         runStats.damageTaken += dmg;
         player.invulnTimer = 0.45;
@@ -2145,19 +2543,22 @@
 
         player.damageMult = dmgTable[clamp(lv.dmg || 0, 0, 5)] * (player.odDmgMult || 1);
         player.cdMult = cdTable[clamp(lv.cd || 0, 0, 5)] * (player.odCdMult || 1);
-        player.speed = Math.round(speedTable[clamp(lv.speed || 0, 0, 5)] * (player.odSpeedMult || 1));
-        player.pickupRadius = Math.round(magnetTable[clamp(lv.magnet || 0, 0, 5)] * (player.odPickupMult || 1));
+        player.speed = Math.round(speedTable[clamp(lv.speed || 0, 0, 5)] * (player.odSpeedMult || 1) * (player.core === 2 ? 0.88 : 1));
+        player.pickupRadius = Math.round(magnetTable[clamp(lv.magnet || 0, 0, 5)] * (player.odPickupMult || 1) * (player.core === 4 ? 1.45 : 1));
         player.xpMult = (player.baseXpMult || 1) * (player.odXpMult || 1);
       }
 
-      function resetPlayer(stageCfg) {
+      function resetPlayer(stageCfg, classIndex = coreChoice) {
         const baseXp = stageCfg.xpMult || 1;
         player = {
           x: mapW / 2,
           y: mapH / 2,
           radius: 15,
-          hp: stageCfg.baseHp,
-          maxHp: stageCfg.baseHp,
+          hp: Math.round(stageCfg.baseHp * (classIndex === 2 ? 1.25 : 1)),
+          maxHp: Math.round(stageCfg.baseHp * (classIndex === 2 ? 1.25 : 1)),
+          core: classIndex,
+          classAbility: { cd: 0, shield: 0, shieldTime: 0, fury: 0, haste: 0, omen: Math.floor(Math.random() * 3) },
+          fusions: {},
           level: 1,
           xp: 0,
           nextXp: 16,
@@ -2191,7 +2592,7 @@
         recalcPlayerStats();
       }
 
-      function initGame(mode, stageIdx = 0) {
+      function initGame(mode, stageIdx = 0, classIndex = coreChoice) {
         sfx.init();
         gameMode = mode;
         currentStageIdx = stageIdx;
@@ -2199,7 +2600,7 @@
         mapW = stageCfg.mapSize;
         mapH = stageCfg.mapSize;
 
-        resetPlayer(stageCfg);
+        resetPlayer(stageCfg, classIndex);
         equippedSkills = [];
         const starterCount = startingSkillCount();
         if (starterCount > 0) {
@@ -2238,6 +2639,8 @@
         score = 0;
         kills = 0;
         elapsedTime = 0;
+        fieldEvent = null;
+        nextFieldEvent = 24;
         stageRemaining = stageCfg.duration || 45;
         stageBossSpawned = false;
         endlessWave = 1;
@@ -2286,7 +2689,8 @@
               x: player.x, y: player.y, hp: player.hp, maxHp: player.maxHp,
               level: player.level, xp: player.xp, nextXp: player.nextXp,
               levels: { ...player.levels }, evolved: { ...player.evolved },
-              overdriveCount: player.overdriveCount,
+              overdriveCount: player.overdriveCount, core: player.core, fusions: { ...player.fusions },
+              classAbility: { ...player.classAbility },
               baseXpMult: player.baseXpMult,
               odDmgMult: player.odDmgMult,
               odCdMult: player.odCdMult,
@@ -2332,6 +2736,9 @@
           xp: snap.player.xp,
           nextXp: snap.player.nextXp,
           overdriveCount: snap.player.overdriveCount || 0,
+          core: clamp(Number(snap.player.core) | 0, 0, CORES.length - 1),
+          fusions: snap.player.fusions || {},
+          classAbility: { ...player.classAbility, ...snap.player.classAbility },
           baseXpMult: snap.player.baseXpMult || stageCfg.xpMult || 1.2,
           odDmgMult: snap.player.odDmgMult || 1,
           odCdMult: snap.player.odCdMult || 1,
@@ -2388,6 +2795,8 @@
         score = snap.score || 0;
         kills = snap.kills || 0;
         elapsedTime = snap.elapsedTime || 0;
+        fieldEvent = null;
+        nextFieldEvent = elapsedTime + 15;
         endlessWave = snap.wave || 1;
         endlessWaveTimer = snap.waveTimer ?? 22;
         endlessWaveSpawningDone = !!snap.waveSpawningDone;
@@ -2478,7 +2887,9 @@
       function damageEnemy(e, rawDmg, kbX = 0, kbY = 0, textColor = '#f8fafc') {
         const sourceBase = activeDamageSource === 'act_chrono_sub' ? 'act_chrono_field' : activeDamageSource;
         const evolutionMult = player.evolved && player.evolved[sourceBase] ? 1.35 : 1;
-        const dmg = Math.max(1, Math.round(rawDmg * player.damageMult * evolutionMult));
+        let dmg = Math.max(1, Math.round(rawDmg * player.damageMult * evolutionMult));
+        if (player.core === 1 && player.hp < player.maxHp * 0.5) dmg = Math.round(dmg * 1.25);
+        if (player.classAbility.fury > 0) dmg = Math.round(dmg * 1.35);
         const dealt = Math.min(Math.max(0, e.hp), dmg);
         runStats.damageBySkill[sourceBase] = (runStats.damageBySkill[sourceBase] || 0) + dealt;
         e.hp -= dmg;
@@ -3143,7 +3554,32 @@
           }
           spawnFloatText(tx, ty - 18, L('圣盾反击！', 'AEGIS PULSE!'), color, 14);
         }
+        for (const fusion of FUSIONS) {
+          if (fusion.trigger === skillId && player.fusions[fusion.id]) applyFusion(fusion, p);
+        }
         activeDamageSource = 'pulse';
+      }
+
+      function applyFusion(fusion, cast) {
+        const centered = fusion.id === 'thorn' || fusion.id === 'planet';
+        const x = centered ? player.x : cast.tx;
+        const y = centered ? player.y : cast.ty;
+        const radius = Math.max(135, cast.radius * 0.8);
+        const targets = enemies.filter(e => Math.hypot(e.x - x, e.y - y) <= radius)
+          .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+        let fromX = x, fromY = y;
+        for (const e of targets.slice(0, fusion.id === 'thunder' ? 5 : 12)) {
+          if (fusion.id === 'thunder') {
+            laserBeams.push({ x1: fromX, y1: fromY, x2: e.x, y2: e.y, width: 5, life: 0.24, maxLife: 0.24, color: fusion.color });
+            fromX = e.x; fromY = e.y;
+          }
+          if (fusion.id === 'frost') e.chillTimer = Math.max(e.chillTimer || 0, 2.5);
+          if (damageEnemy(e, 36 + cast.rank * 13, 0, 0, fusion.color)) enemies.splice(enemies.indexOf(e), 1);
+        }
+        shockwaves.push({ x, y, radius: 12, maxRadius: radius, life: 0.38, maxLife: 0.38, color: fusion.color });
+        if (fusion.id === 'planet') {
+          for (let i = 0; i < 8; i++) spawnParticles(x + Math.cos(i * Math.PI / 4) * radius * 0.65, y + Math.sin(i * Math.PI / 4) * radius * 0.65, fusion.color, 3, 90);
+        }
       }
 
       function updateSkillUI() {
@@ -3207,7 +3643,9 @@
 
         const evolutionChoices = EVOLUTION_CATALOG.filter(u => (player.levels[u.skillId] || 0) >= SKILL_MAP[u.skillId].maxLv && !player.evolved[u.skillId]);
         const choices = [];
-        if (evolutionChoices.length > 0) choices.push(evolutionChoices[Math.floor(Math.random() * evolutionChoices.length)]);
+        const fusion = FUSIONS.find(f => !player.fusions[f.id] && player.levels[f.trigger] >= 3 && player.levels[f.partner] >= 3);
+        if (fusion) choices.push(fusion);
+        else if (evolutionChoices.length > 0) choices.push(evolutionChoices[Math.floor(Math.random() * evolutionChoices.length)]);
         if (available.length > 0) {
           const pool = [...available];
           const skillCandidates = pool.filter(u => u.type === 'skill');
@@ -3235,17 +3673,26 @@
         }
 
         elCardsList.innerHTML = '';
-        choices.forEach(item => {
+        // 描述文本均为内置常量：高亮其中的数值与【标签】
+        const fmtDesc = text => String(text)
+          .replace(/(【[^】]*】|\[[A-Za-z]+\])/g, '<span class="tag">$1</span>')
+          .replace(/([+＋\-−]?\d+(?:\.\d+)?(?:%|s|秒| 秒)?)/g, '<span class="num">$1</span>');
+        const pips = (curLv, maxLv) => `<div class="card-pips">${Array.from({ length: maxLv }, (_, i) =>
+          `<i class="${i < curLv ? 'on' : (i === curLv ? 'next' : '')}"></i>`).join('')}</div>`;
+        choices.forEach((item, idx) => {
           const card = document.createElement('button');
           card.className = 'upgrade-card';
+          card.style.setProperty('--accent', item.color || '#38bdf8');
+          card.style.animationDelay = `${idx * 70}ms`;
           const displayName = currentLang === 'en' ? item.nameEn : item.name;
 
-          if (item.type === 'evolution') {
+          if (item.type === 'evolution' || item.type === 'fusion') {
+            card.classList.add('card-rare');
             card.innerHTML = `
               <div class="card-icon" style="color:${item.color}; border-color:${item.color};">${item.icon}</div>
               <div class="card-body">
-                <div class="card-top"><span class="card-name">${displayName}</span><span class="card-badge badge-overdrive">${L('进化', 'EVOLUTION')}</span></div>
-                <div class="card-desc">${currentLang === 'en' ? item.descEn : item.desc}</div>
+                <div class="card-top"><span class="card-name">${displayName}</span><span class="card-badge badge-overdrive">${item.type === 'fusion' ? L('✦ 融合', '✦ FUSION') : L('✦ 进化', '✦ EVOLUTION')}</span></div>
+                <div class="card-desc">${fmtDesc(currentLang === 'en' ? item.descEn : item.desc)}</div>
               </div>`;
           } else if (item.type === 'overdrive') {
             const stack = player.overdriveCount + 1;
@@ -3256,7 +3703,7 @@
                   <span class="card-name">${displayName}</span>
                   <span class="card-badge badge-overdrive">${L(`超频 #${stack}`, `OVERDRIVE #${stack}`)}</span>
                 </div>
-                <div class="card-desc">${currentLang === 'en' ? item.descEn : item.desc}</div>
+                <div class="card-desc">${fmtDesc(currentLang === 'en' ? item.descEn : item.desc)}</div>
               </div>`;
           } else {
             const curLv = player.levels[item.id] || 0;
@@ -3283,7 +3730,8 @@
                   <span class="card-name">${displayName}</span>
                   <span class="card-badge ${badgeClass}">${badgeText}</span>
                 </div>
-                <div class="card-desc">${descText}</div>
+                <div class="card-desc">${fmtDesc(descText)}</div>
+                ${pips(curLv, item.maxLv)}
               </div>`;
           }
 
@@ -3299,7 +3747,16 @@
       }
 
       function applyUpgrade(item) {
-        if (item.type === 'evolution') {
+        if (player.core === 5) {
+          const stat = ['odDmgMult', 'odCdMult', 'odSpeedMult'][Math.floor(Math.random() * 3)];
+          player[stat] *= stat === 'odCdMult' ? 0.96 : 1.04;
+          recalcPlayerStats();
+        }
+        if (item.type === 'fusion') {
+          player.fusions[item.id] = true;
+          showBanner(L('融合完成：' + item.name, 'Fusion unlocked: ' + item.nameEn), 2.4);
+          sfx.win();
+        } else if (item.type === 'evolution') {
           player.evolved[item.skillId] = true;
           showBanner(L(`✦ ${SKILL_MAP[item.skillId].name} 已完成进化！`, `✦ ${SKILL_MAP[item.skillId].nameEn} evolved!`), 2.4);
           sfx.win();
@@ -3380,6 +3837,80 @@
         const m = Math.floor(s / 60);
         const r = s % 60;
         return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function classPulse(radius, damage, knockback) {
+        shockwaves.push({ x: player.x, y: player.y, radius: 12, maxRadius: radius, life: 0.38, maxLife: 0.38, color: '#67e8f9' });
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          const dx = e.x - player.x, dy = e.y - player.y, distance = Math.hypot(dx, dy);
+          if (distance > radius) continue;
+          const scale = knockback / Math.max(1, distance);
+          if (damageEnemy(e, damage, dx * scale, dy * scale, '#67e8f9')) enemies.splice(i, 1);
+        }
+      }
+
+      function activateProfessionSkill() {
+        if (gameState !== 'PLAYING' || player.classAbility.cd > 0) return;
+        const ability = player.classAbility;
+        const core = CORES[player.core];
+        ability.cd = core[8];
+        const angle = joystick.active && Math.hypot(joystick.dx, joystick.dy) > 0.08
+          ? Math.atan2(joystick.dy, joystick.dx) : player.facingAngle;
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        let message = L(core[4], core[5]);
+        switch (player.core) {
+          case 0: classPulse(155, 45, 145); break;
+          case 1: ability.fury = player.hp < player.maxHp * 0.5 ? 8 : 5; break;
+          case 2: ability.shield = Math.ceil(player.maxHp * 0.32); ability.shieldTime = 6; break;
+          case 3:
+            player.x = clamp(player.x + dx * 185, player.radius + 8, mapW - player.radius - 8);
+            player.y = clamp(player.y + dy * 185, player.radius + 8, mapH - player.radius - 8);
+            player.invulnTimer = Math.max(player.invulnTimer, 0.85);
+            break;
+          case 4:
+            vortices.push({ x: clamp(player.x + dx * 155, 40, mapW - 40), y: clamp(player.y + dy * 155, 40, mapH - 40),
+              pullRadius: 210, coreRadius: 32, dps: 0, ignoreBoss: true, life: 3.5, maxLife: 3.5, tickTimer: 0, spin: 0 });
+            break;
+          case 5: {
+            const omen = ability.omen;
+            if (omen === 0) ability.haste = 6;
+            if (omen === 1) { ability.shield = Math.ceil(player.maxHp * 0.25); ability.shieldTime = 5; }
+            if (omen === 2) classPulse(185, 90, 80);
+            message += L('：' + omenNames[omen][0], ': ' + omenNames[omen][1]);
+            ability.omen = Math.floor(Math.random() * omenNames.length);
+            break;
+          }
+        }
+        showBanner(message, 1.6);
+        updateProfessionButton();
+      }
+
+      function updateProfessionButton() {
+        const active = gameState === 'PLAYING' && !!player;
+        professionButton.classList.toggle('hidden', !active);
+        if (!active) return;
+        const core = CORES[player.core];
+        const [icon, color] = CORE_STYLE[player.core];
+        const ability = player.classAbility;
+        const omen = omenNames[ability.omen];
+        const hint = player.core === 5 ? L(' · ' + omen[0], ' · ' + omen[1]) : '';
+        // 正在生效的增益：显示在按钮上，便于确认护盾余量 / 狂怒与加速剩余时间
+        let buff = '';
+        if (ability.shield > 0) buff = L(' · 护盾 ' + ability.shield, ' · Shield ' + ability.shield);
+        else if (ability.fury > 0) buff = L(' · 狂怒 ' + Math.ceil(ability.fury) + 's', ' · Fury ' + Math.ceil(ability.fury) + 's');
+        else if (ability.haste > 0) buff = L(' · 加速 ' + Math.ceil(ability.haste) + 's', ' · Haste ' + Math.ceil(ability.haste) + 's');
+        const ready = ability.cd <= 0;
+        const text = icon + ' ' + L(core[4], core[5]) + hint + (ready ? '' : ' ' + Math.ceil(ability.cd) + 's') + buff;
+        // 只在内容变化时写 DOM（此函数每帧调用）
+        if (professionButton.textContent !== text) professionButton.textContent = text;
+        if (professionButton.dataset.core !== String(player.core)) {
+          professionButton.dataset.core = String(player.core);
+          professionButton.style.setProperty('--accent', color);
+        }
+        professionButton.disabled = !ready;
+        professionButton.classList.toggle('is-ready', ready);
+        professionButton.classList.toggle('is-buffed', buff !== '');
       }
 
       function updateHUD() {
@@ -3500,6 +4031,50 @@
       // =========================================
       // 10. 主循环逻辑更新（支持子弹时间精确瞄准）
       // =========================================
+      const FIELD_EVENTS = [
+        ['rush', '敌潮暴走', 'Enemy surge'],
+        ['energy', '能量过载', 'Energy overload'],
+        ['supply', '补给降临', 'Supply drop'],
+        ['gravity', '重力异常', 'Gravity anomaly']
+      ];
+
+      function updateFieldEvent(dt) {
+        if (!fieldEvent && elapsedTime >= nextFieldEvent) {
+          // 清场阶段不再抽到「敌潮暴走」，避免拖长清场
+          const clearing = gameMode === 'stage' ? stageRemaining <= 0 : endlessWaveSpawningDone;
+          const pool = clearing ? FIELD_EVENTS.filter(ev => ev[0] !== 'rush') : FIELD_EVENTS;
+          const [id, zh, en] = pool[Math.floor(Math.random() * pool.length)];
+          fieldEvent = { id, zh, en, starts: elapsedTime + 3, ends: elapsedTime + 11, started: false };
+          showBanner(L('预警：' + zh, 'Incoming: ' + en), 3);
+        }
+        if (!fieldEvent || elapsedTime < fieldEvent.starts) return;
+        const event = fieldEvent;
+        if (!event.started) {
+          event.started = true;
+          showBanner(L(event.zh, event.en), 2);
+          const stillSpawning = gameMode === 'stage' ? stageRemaining > 0 : !endlessWaveSpawningDone;
+          if (event.id === 'rush' && stillSpawning) {
+            for (let i = 0; i < 6 && enemies.length < 75; i++) spawnEnemy(false);
+          }
+          if (event.id === 'supply') {
+            pickups.push({ x: clamp(player.x + 90, 40, mapW - 40), y: player.y, value: Math.round(player.maxHp * 0.16), radius: 9, pulse: 0 });
+          }
+        }
+        if (event.id === 'gravity') {
+          for (const e of enemies) {
+            if (e.isBoss) continue;
+            const dx = mapW / 2 - e.x, dy = mapH / 2 - e.y;
+            const distance = Math.max(80, Math.hypot(dx, dy));
+            e.x += dx / distance * 24 * dt;
+            e.y += dy / distance * 24 * dt;
+          }
+        }
+        if (elapsedTime >= event.ends) {
+          fieldEvent = null;
+          nextFieldEvent = elapsedTime + 25 + Math.random() * 10;
+        }
+      }
+
       function update(rawDt) {
         if (gameState !== 'PLAYING' || !player) return;
         // 长按技能拖动瞄准时触发子弹时间（0.28x 慢动作）
@@ -3509,6 +4084,20 @@
         hudTimer += rawDt;
 
         elapsedTime += dt;
+        const classAbility = player.classAbility;
+        classAbility.cd = Math.max(0, classAbility.cd - dt);
+        classAbility.fury = Math.max(0, classAbility.fury - dt);
+        classAbility.haste = Math.max(0, classAbility.haste - dt);
+        classAbility.shieldTime = Math.max(0, classAbility.shieldTime - dt);
+        if (classAbility.shieldTime === 0) classAbility.shield = 0;
+        if (classAbility.pendingPulse) {
+          classAbility.pendingPulse = false;
+          classPulse(115, 12, 115);
+        }
+        if (player.core === 3 && Math.floor(elapsedTime / 18) > Math.floor((elapsedTime - dt) / 18)) {
+          player.invulnTimer = Math.max(player.invulnTimer, 1.2);
+        }
+        updateFieldEvent(dt);
         if (bannerTimer > 0) {
           bannerTimer -= rawDt;
           if (bannerTimer <= 0) elEventBanner.classList.add('hidden');
@@ -3619,7 +4208,7 @@
         // 3) 4个手动主动技能独立冷却更新 + 全自动武器使用触发（手动子弹时间瞄准期间暂缓自动释放）
         for (let s = 0; s < equippedSkills.length; s++) {
           if (equippedSkills[s].cd > 0) {
-            equippedSkills[s].cd = Math.max(0, equippedSkills[s].cd - dt);
+            equippedSkills[s].cd = Math.max(0, equippedSkills[s].cd - dt * (fieldEvent?.id === 'energy' && fieldEvent.started ? 1.65 : 1) * (player.classAbility.haste > 0 ? 1.6 : 1));
           }
           if (isAutoSkill && equippedSkills[s].cd <= 0 && enemies.length > 0 && !skillAim.active) {
             const stats = getSkillStats(s);
@@ -3825,11 +4414,11 @@
             const dx = v.x - e.x, dy = v.y - e.y, dSq = dx * dx + dy * dy;
             if (dSq <= rSq) {
               const d = Math.max(1, Math.sqrt(dSq));
-              const pull = e.isBoss ? 32 : 125;
+              const pull = e.isBoss ? (v.ignoreBoss ? 0 : 32) : 125;
               e.x += (dx / d) * pull * dt;
               e.y += (dy / d) * pull * dt;
               activeDamageSource = 'act_singularity';
-              if (doTick && damageEnemy(e, v.dps * 0.25, 0, 0, '#c084fc')) enemies.splice(j, 1);
+              if (doTick && v.dps > 0 && damageEnemy(e, v.dps * 0.25, 0, 0, '#c084fc')) enemies.splice(j, 1);
             }
           }
         }
@@ -3838,6 +4427,7 @@
         // 8) 更新敌人与敌方弹幕
         for (let i = enemies.length - 1; i >= 0; i--) {
           const e = enemies[i];
+          if (!e) continue; // 防御：若循环中途有敌人被移除，跳过失效下标而不是让主循环崩溃
           if (e.hitFlash > 0) e.hitFlash -= dt;
           if (e.chillTimer > 0) e.chillTimer -= dt;
 
@@ -4688,8 +5278,10 @@
       function loop(ts) {
         const dt = Math.min(0.05, Math.max(0.001, (ts - lastTimestamp) / 1000));
         lastTimestamp = ts;
+        updateProfessionSelect(ts);
         update(dt);
-        if (gameState !== 'MENU' && (gameState === 'PLAYING' || ts - (loop.lastStaticRender || 0) > 200)) {
+        updateProfessionButton();
+        if (gameState !== 'PROFESSION' && gameState !== 'MENU' && (gameState === 'PLAYING' || ts - (loop.lastStaticRender || 0) > 200)) {
           render();
           loop.lastStaticRender = ts;
         }
@@ -4701,6 +5293,7 @@
       // =========================================
       window.addEventListener('keydown', (e) => {
         if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
+        if (e.code === 'Space' && !e.repeat && gameState === 'PLAYING') activateProfessionSkill();
         if (e.key === 'Escape' && skillAim.active) { cancelSkillPointer(skillAim.pointerId); return; }
         if (e.key in keys) keys[e.key] = true;
         if (gameState === 'PLAYING') {
@@ -4911,21 +5504,19 @@
         saveMeta(); applyLanguage();
       });
 
-      btnStartStage.addEventListener('click', () => initGame('stage', selectedStageIdx));
+      professionButton.addEventListener('click', activateProfessionSkill);
+      btnStartStage.addEventListener('click', () => showProfessionSelect('stage', selectedStageIdx));
       btnStartEndless.addEventListener('click', () => {
         if (getEndlessRunSave()) resumeEndlessFromSave();
-        else initGame('endless', 0);
+        else showProfessionSelect('endless', 0);
       });
-      btnResetEndless.addEventListener('click', () => {
-        clearEndlessRunSave();
-        renderMenu();
-        initGame('endless', 0);
-      });
+      btnResetEndless.addEventListener('click', () => showProfessionSelect('endless', 0, true));
+      document.getElementById('profession-switch').addEventListener('click', () => showProfessionSelect(gameMode, currentStageIdx));
 
       document.getElementById('btn-resume').addEventListener('click', togglePause);
       document.getElementById('btn-restart-pause').addEventListener('click', () => {
         if (gameMode === 'endless') clearEndlessRunSave();
-        initGame(gameMode, currentStageIdx);
+        initGame(gameMode, currentStageIdx, player.core);
       });
       document.getElementById('btn-quit-menu').addEventListener('click', () => {
         saveEndlessProgress();
@@ -4937,9 +5528,9 @@
 
       btnGoNext.addEventListener('click', () => {
         selectedStageIdx = Math.min(STAGE_COUNT - 1, currentStageIdx + 1);
-        initGame('stage', selectedStageIdx);
+        initGame('stage', selectedStageIdx, player.core);
       });
-      document.getElementById('btn-go-retry').addEventListener('click', () => initGame(gameMode, currentStageIdx));
+      document.getElementById('btn-go-retry').addEventListener('click', () => initGame(gameMode, currentStageIdx, player.core));
       document.getElementById('btn-go-menu').addEventListener('click', () => {
         gameoverOverlay.classList.remove('active');
         gameState = 'MENU';
